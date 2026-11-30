@@ -27,7 +27,7 @@ ID | Title | Category
 [UNT0023](UNT0023.md) | Coalescing assignment on Unity objects | Correctness
 [UNT0024](UNT0024.md) | Give priority to scalar calculations over vector calculations | Performance
 [UNT0025](UNT0025.md) | `Input.GetKey` overloads with `KeyCode` argument | Correctness
-[UNT0026](UNT0026.md) | `GetComponent` always allocates | Performance
+[UNT0026](UNT0026.md) | `GetComponent` allocates in the Editor when no component is found | Performance
 [UNT0027](UNT0027.md) | Do not call `PropertyDrawer.OnGUI()` | Correctness
 [UNT0028](UNT0028.md) | Use non-allocating physics APIs | Performance
 [UNT0029](UNT0029.md) | Pattern matching with null on Unity objects | Correctness
