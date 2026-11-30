@@ -680,4 +680,277 @@ class Camera : MonoBehaviour
 
 		await VerifyCSharpFixAsync(test, fixedTest);
 	}
+
+	[Fact]
+	public async Task SetterInLoop()
+	{
+		const string test = @"
+using UnityEngine;
+
+class Camera : MonoBehaviour
+{
+    void Update()
+    {
+        Mesh mesh = GetComponent<MeshFilter>().mesh;
+        Vector3[] vertices = new Vector3[0];
+        Color32[] colors = new Color32[0];
+        for (int i = 0; i < 10; i++)
+        {
+            mesh.vertices = vertices;
+            (mesh.colors32) = colors;
+        }
+    }
+}
+";
+
+		// Setters are not allocating
+		await VerifyCSharpDiagnosticAsync(test);
+	}
+
+	[Fact]
+	public async Task SetterWithDeconstructionInLoop()
+	{
+		const string test = @"
+using UnityEngine;
+
+class Camera : MonoBehaviour
+{
+    void Update()
+    {
+        Mesh mesh = GetComponent<MeshFilter>().mesh;
+        Vector3[] vertices = new Vector3[0];
+        Vector3[] normals = new Vector3[0];
+        for (int i = 0; i < 10; i++)
+        {
+            (mesh.vertices, mesh.normals) = (vertices, normals);
+        }
+    }
+}
+";
+
+		await VerifyCSharpDiagnosticAsync(test);
+	}
+
+	[Fact]
+	public async Task SetterBeforeGetterInLoop()
+	{
+		const string test = @"
+using UnityEngine;
+
+class Camera : MonoBehaviour
+{
+    void Update()
+    {
+        Mesh mesh = GetComponent<MeshFilter>().mesh;
+        Vector3[] vertices = new Vector3[0];
+        for (int i = 0; i < 10; i++)
+        {
+            mesh.vertices = vertices;
+            var v = mesh.vertices[i];
+        }
+    }
+}
+";
+
+		var diagnostic = ExpectDiagnostic()
+			.WithLocation(13, 21)
+			.WithArguments("vertices");
+
+		await VerifyCSharpDiagnosticAsync(test, diagnostic);
+	}
+
+	[Fact]
+	public async Task GetterAndSetterInLoop()
+	{
+		const string test = @"
+using UnityEngine;
+
+class Camera : MonoBehaviour
+{
+    void Update()
+    {
+        Mesh mesh = GetComponent<MeshFilter>().mesh;
+        for (int i = 0; i < mesh.vertexCount; i++)
+        {
+            var vertices = mesh.vertices;
+            vertices[i] += Vector3.up;
+            mesh.vertices = vertices;
+        }
+    }
+}
+";
+
+		var diagnostic = ExpectDiagnostic()
+			.WithLocation(11, 28)
+			.WithArguments("vertices");
+
+		await VerifyCSharpDiagnosticAsync(test, diagnostic);
+
+		const string fixedTest = @"
+using UnityEngine;
+
+class Camera : MonoBehaviour
+{
+    void Update()
+    {
+        Mesh mesh = GetComponent<MeshFilter>().mesh;
+        Vector3[] meshVertices = mesh.vertices;
+        for (int i = 0; i < mesh.vertexCount; i++)
+        {
+            var vertices = meshVertices;
+            vertices[i] += Vector3.up;
+            mesh.vertices = vertices;
+        }
+    }
+}
+";
+
+		await VerifyCSharpFixAsync(test, fixedTest);
+	}
+
+	[Fact]
+	public async Task ReceiverDeclaredInLoop()
+	{
+		const string test = @"
+using UnityEngine;
+
+class Camera : MonoBehaviour
+{
+    void Update()
+    {
+        foreach (var filter in GetComponentsInChildren<MeshFilter>())
+        {
+            var normals = filter.mesh.normals;
+            Mesh mesh = filter.mesh;
+            var vertices = mesh.vertices;
+        }
+    }
+}
+";
+
+		// A different mesh is used on each iteration, so it cannot be cached before the loop
+		await VerifyCSharpDiagnosticAsync(test);
+	}
+
+	[Fact]
+	public async Task ReceiverAssignedInLoop()
+	{
+		const string test = @"
+using UnityEngine;
+
+class Camera : MonoBehaviour
+{
+    void Update()
+    {
+        Mesh[] meshes = new Mesh[0];
+        Mesh mesh = null;
+        for (int i = 0; i < meshes.Length; i++)
+        {
+            mesh = meshes[i];
+            var vertices = mesh.vertices;
+        }
+    }
+}
+";
+
+		await VerifyCSharpDiagnosticAsync(test);
+	}
+
+	[Fact]
+	public async Task ReceiverDeclaredInOuterLoop()
+	{
+		const string test = @"
+using UnityEngine;
+
+class Camera : MonoBehaviour
+{
+    void Update()
+    {
+        foreach (var filter in GetComponentsInChildren<MeshFilter>())
+        {
+            Mesh mesh = filter.mesh;
+            for (int i = 0; i < mesh.vertices.Length; i++)
+            {
+                // some work
+            }
+        }
+    }
+}
+";
+
+		var diagnostic = ExpectDiagnostic()
+			.WithLocation(11, 33)
+			.WithArguments("vertices");
+
+		await VerifyCSharpDiagnosticAsync(test, diagnostic);
+
+		const string fixedTest = @"
+using UnityEngine;
+
+class Camera : MonoBehaviour
+{
+    void Update()
+    {
+        foreach (var filter in GetComponentsInChildren<MeshFilter>())
+        {
+            Mesh mesh = filter.mesh;
+            Vector3[] meshVertices = mesh.vertices;
+            for (int i = 0; i < meshVertices.Length; i++)
+            {
+                // some work
+            }
+        }
+    }
+}
+";
+
+		await VerifyCSharpFixAsync(test, fixedTest);
+	}
+
+	[Fact]
+	public async Task ReceiverUsingLoopVariable()
+	{
+		const string test = @"
+using UnityEngine;
+
+class Camera : MonoBehaviour
+{
+    void Update()
+    {
+        Mesh[] meshes = new Mesh[0];
+        for (int i = 0; i < meshes.Length; i++)
+        {
+            var current = meshes[i].vertices;
+            var first = meshes[0].vertices;
+        }
+    }
+}
+";
+
+		var diagnostic = ExpectDiagnostic()
+			.WithLocation(12, 25)
+			.WithArguments("vertices");
+
+		await VerifyCSharpDiagnosticAsync(test, diagnostic);
+
+		const string fixedTest = @"
+using UnityEngine;
+
+class Camera : MonoBehaviour
+{
+    void Update()
+    {
+        Mesh[] meshes = new Mesh[0];
+        Vector3[] meshVertices = meshes[0].vertices;
+        for (int i = 0; i < meshes.Length; i++)
+        {
+            var current = meshes[i].vertices;
+            var first = meshVertices;
+        }
+    }
+}
+";
+
+		await VerifyCSharpFixAsync(test, fixedTest);
+	}
 }
