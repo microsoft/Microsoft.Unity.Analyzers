@@ -470,13 +470,13 @@
     <value>Use TryGetComponent instead</value>
   </data>
   <data name="TryGetComponentDiagnosticDescription" xml:space="preserve">
-    <value>TryGetComponent will not allocate memory in case it fails.</value>
+    <value>Unlike GetComponent, TryGetComponent does not allocate in the Editor when the requested component does not exist.</value>
   </data>
   <data name="TryGetComponentDiagnosticMessageFormat" xml:space="preserve">
-    <value>GetComponent allocates even if no component is found.</value>
+    <value>GetComponent allocates in the Editor when no component is found.</value>
   </data>
   <data name="TryGetComponentDiagnosticTitle" xml:space="preserve">
-    <value>GetComponent always allocates</value>
+    <value>GetComponent allocates in the Editor when no component is found</value>
   </data>
   <data name="ThrowExpressionSuppressorJustification" xml:space="preserve">
     <value>Do not use Throw expressions with Unity objects.</value>

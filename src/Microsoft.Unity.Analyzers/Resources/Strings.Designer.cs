@@ -1393,7 +1393,7 @@ namespace Microsoft.Unity.Analyzers.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to TryGetComponent will not allocate memory in case it fails..
+        ///   Looks up a localized string similar to Unlike GetComponent, TryGetComponent does not allocate in the Editor when the requested component does not exist..
         /// </summary>
         internal static string TryGetComponentDiagnosticDescription {
             get {
@@ -1402,7 +1402,7 @@ namespace Microsoft.Unity.Analyzers.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to GetComponent allocates even if no component is found..
+        ///   Looks up a localized string similar to GetComponent allocates in the Editor when no component is found..
         /// </summary>
         internal static string TryGetComponentDiagnosticMessageFormat {
             get {
@@ -1411,7 +1411,7 @@ namespace Microsoft.Unity.Analyzers.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to GetComponent always allocates.
+        ///   Looks up a localized string similar to GetComponent allocates in the Editor when no component is found.
         /// </summary>
         internal static string TryGetComponentDiagnosticTitle {
             get {
