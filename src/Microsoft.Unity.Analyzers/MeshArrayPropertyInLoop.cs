@@ -58,6 +58,10 @@ public class MeshArrayPropertyInLoopAnalyzer : DiagnosticAnalyzer
 		if (loop == null)
 			return;
 
+		// Assigning the property only invokes its setter, which does not allocate
+		if (IsSetterOnlyAccess(memberAccess))
+			return;
+
 		if (!IsAllocatingMeshProperty(context, memberAccess, out var propertyName))
 			return;
 
@@ -66,13 +70,17 @@ public class MeshArrayPropertyInLoopAnalyzer : DiagnosticAnalyzer
 		if (!IsFirstOccurrenceInLoop(context.SemanticModel, memberAccess, loop))
 			return;
 
+		// The mesh must be the same on each iteration to be cached before the loop
+		if (!IsLoopInvariant(context.SemanticModel, memberAccess.Expression, loop))
+			return;
+
 		context.ReportDiagnostic(Diagnostic.Create(
 			Rule,
 			memberAccess.GetLocation(),
 			propertyName));
 	}
 
-	internal static SyntaxNode? FindContainingLoop(SyntaxNode node)
+	internal static StatementSyntax? FindContainingLoop(SyntaxNode node)
 	{
 		var current = node.Parent;
 		while (current != null)
@@ -83,7 +91,7 @@ public class MeshArrayPropertyInLoopAnalyzer : DiagnosticAnalyzer
 				case ForEachStatementSyntax:
 				case WhileStatementSyntax:
 				case DoStatementSyntax:
-					return current;
+					return (StatementSyntax)current;
 
 				// Stop looking if we hit a method/lambda/function boundary
 				case MethodDeclarationSyntax:
@@ -100,17 +108,60 @@ public class MeshArrayPropertyInLoopAnalyzer : DiagnosticAnalyzer
 
 	private static bool IsFirstOccurrenceInLoop(SemanticModel model, MemberAccessExpressionSyntax memberAccess, SyntaxNode loop)
 	{
-		var allOccurrences = loop.DescendantNodes()
-			.OfType<MemberAccessExpressionSyntax>()
-			.Where(m => IsInLoopConditionOrBody(m, loop) && IsSameMeshPropertyAccess(model, m, memberAccess))
-			.OrderBy(m => m.SpanStart)
-			.ToList();
-
-		return allOccurrences.Count > 0 && allOccurrences[0] == memberAccess;
+		return FindOccurrencesInLoop(model, memberAccess, loop).FirstOrDefault() == memberAccess;
 	}
 
-	internal static bool IsSameMeshPropertyAccess(SemanticModel model, MemberAccessExpressionSyntax candidate, MemberAccessExpressionSyntax reference)
+	internal static IEnumerable<MemberAccessExpressionSyntax> FindOccurrencesInLoop(SemanticModel model, MemberAccessExpressionSyntax memberAccess, SyntaxNode loop)
 	{
+		return loop.DescendantNodes()
+			.OfType<MemberAccessExpressionSyntax>()
+			.Where(m => IsInLoopConditionOrBody(m, loop) && !IsSetterOnlyAccess(m) && IsSameMeshPropertyAccess(model, m, memberAccess));
+	}
+
+	private static bool IsSetterOnlyAccess(ExpressionSyntax expression)
+	{
+		SyntaxNode current = expression;
+		while (true)
+		{
+			switch (current.Parent)
+			{
+				case ParenthesizedExpressionSyntax parentheses:
+					current = parentheses;
+					continue;
+				// Deconstruction, like (mesh.vertices, mesh.normals) = (vertices, normals)
+				case ArgumentSyntax { Parent: TupleExpressionSyntax tuple }:
+					current = tuple;
+					continue;
+			}
+
+			break;
+		}
+
+		// Compound assignments, like ??=, are invoking the getter as well
+		return current.Parent is AssignmentExpressionSyntax assignment
+			&& assignment.IsKind(SyntaxKind.SimpleAssignmentExpression)
+			&& assignment.Left == current;
+	}
+
+	private static bool IsLoopInvariant(SemanticModel model, ExpressionSyntax expression, StatementSyntax loop)
+	{
+		var loopFlow = model.AnalyzeDataFlow(loop);
+		var expressionFlow = model.AnalyzeDataFlow(expression);
+		if (loopFlow is not { Succeeded: true } || expressionFlow is not { Succeeded: true })
+			return false;
+
+		// Variables declared or written inside the loop can change on each iteration
+		return !expressionFlow.ReadInside.Any(symbol =>
+			loopFlow.VariablesDeclared.Contains(symbol, SymbolEqualityComparer.Default)
+			|| loopFlow.WrittenInside.Contains(symbol, SymbolEqualityComparer.Default));
+	}
+
+	private static bool IsSameMeshPropertyAccess(SemanticModel model, MemberAccessExpressionSyntax candidate, MemberAccessExpressionSyntax reference)
+	{
+		// Different receivers can share the same symbol, like meshes[0] and meshes[i]
+		if (!SyntaxFactory.AreEquivalent(candidate.Expression, reference.Expression))
+			return false;
+
 		var candidateSymbol = model.GetSymbolInfo(candidate).Symbol;
 		var referenceSymbol = model.GetSymbolInfo(reference).Symbol;
 
@@ -126,7 +177,7 @@ public class MeshArrayPropertyInLoopAnalyzer : DiagnosticAnalyzer
 		return SymbolEqualityComparer.Default.Equals(candidateExprSymbol, referenceExprSymbol);
 	}
 
-	internal static bool IsInLoopConditionOrBody(SyntaxNode node, SyntaxNode loop)
+	private static bool IsInLoopConditionOrBody(SyntaxNode node, SyntaxNode loop)
 	{
 		if (!loop.Contains(node))
 			return false;
@@ -237,7 +288,6 @@ public class MeshArrayPropertyInLoopCodeFix : CodeFixProvider
 		if (loop == null)
 			return document;
 
-		var allOccurrences = FindAllPropertyAccesses(semanticModel, memberAccess, loop);
 		var variableName = GenerateVariableName(semanticModel, memberAccess, propertySymbol, loop);
 		var editor = await DocumentEditor.CreateAsync(document, cancellationToken).ConfigureAwait(false);
 		var typeName = propertySymbol.Type.ToMinimalDisplayString(semanticModel, memberAccess.SpanStart);
@@ -261,17 +311,10 @@ public class MeshArrayPropertyInLoopCodeFix : CodeFixProvider
 
 		editor.InsertBefore(loop, variableDeclaration);
 
-		foreach (var occurrence in allOccurrences)
+		foreach (var occurrence in MeshArrayPropertyInLoopAnalyzer.FindOccurrencesInLoop(semanticModel, memberAccess, loop))
 			editor.ReplaceNode(occurrence, SyntaxFactory.IdentifierName(variableName).WithTriviaFrom(occurrence));
 
 		return editor.GetChangedDocument();
-	}
-
-	private static List<MemberAccessExpressionSyntax> FindAllPropertyAccesses(SemanticModel model, MemberAccessExpressionSyntax memberAccess, SyntaxNode loop)
-	{
-		return [.. loop.DescendantNodes()
-			.OfType<MemberAccessExpressionSyntax>()
-			.Where(m => MeshArrayPropertyInLoopAnalyzer.IsSameMeshPropertyAccess(model, m, memberAccess) && MeshArrayPropertyInLoopAnalyzer.IsInLoopConditionOrBody(m, loop))];
 	}
 
 	private static string GenerateVariableName(SemanticModel semanticModel, MemberAccessExpressionSyntax memberAccess, IPropertySymbol propertySymbol, SyntaxNode loop)
