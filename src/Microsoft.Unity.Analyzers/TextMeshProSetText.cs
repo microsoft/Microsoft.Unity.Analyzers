@@ -4,6 +4,7 @@
  *-------------------------------------------------------------------------------------------*/
 
 using System.Collections.Immutable;
+using System.Globalization;
 using System.Linq;
 using System.Text;
 using Microsoft.CodeAnalysis;
@@ -207,9 +208,11 @@ public class TextMeshProSetTextAnalyzer : DiagnosticAnalyzer
 	private static bool IsSupportedConstant(double value)
 	{
 		var single = (float)value;
-		// TMP converts through float, decimal, and long. These checks do not establish formatting equivalence.
+		// TMP converts through float, decimal, and long on Unity's runtime (7 significant digits for float -> decimal, pre-.NET 11 behavior).
+		// These checks do not establish formatting equivalence.
 		return value >= long.MinValue && value <= long.MaxValue
 			&& single == value
-			&& (float)(decimal)single == single;
+			&& decimal.TryParse(single.ToString("G7", CultureInfo.InvariantCulture), NumberStyles.Float, CultureInfo.InvariantCulture, out var dec)
+			&& (float)dec == single;
 	}
 }

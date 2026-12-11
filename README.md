@@ -19,7 +19,7 @@ If you have an idea for a best practice for Unity developers to follow, please o
 
 # Prerequisites
 
-For building and testing, you'll need **.NET 10 and Visual Studio 2026, or Visual Studio Code 1.92+**.
+For building and testing, you'll need **.NET 11 and Visual Studio 2026, or Visual Studio Code 1.92+**.
 
 This project is using the `DiagnosticSuppressor` API to conditionally suppress reported compiler/analyzer diagnostics.
 
@@ -33,7 +33,7 @@ Compiling the solution:
 `dotnet build .\src\Microsoft.Unity.Analyzers.slnx`
 
 Running the unit tests with Microsoft Testing Platform and retrying failures up to three times:
-`dotnet .\src\Microsoft.Unity.Analyzers.Tests\bin\Debug\net10.0\Microsoft.Unity.Analyzers.Tests.dll --retry-failed-tests 3`
+`dotnet .\src\Microsoft.Unity.Analyzers.Tests\bin\Debug\net11.0\Microsoft.Unity.Analyzers.Tests.dll --retry-failed-tests 3`
 
 You can open `.\src\Microsoft.Unity.Analyzers.slnx` in your favorite IDE to work on the analyzers and run/debug the tests.
 
