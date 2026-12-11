@@ -10,7 +10,7 @@ This is a Roslyn-based analyzer project providing Unity-specific diagnostics and
 ## Technology Stack
 
 - **Language**: C# with nullable reference types enabled
-- **Target Framework**: `netstandard2.0` for analyzers, `net10.0` for tests
+- **Target Framework**: `netstandard2.0` for analyzers, `net11.0` for tests
 - **Roslyn Version**: Microsoft.CodeAnalysis 3.11.0 (locked for compatibility for analyzers, but latest version is used in tests)
 - **Testing Framework**: xUnit
 - **Build System**: .NET SDK with `slnx` solution files
@@ -130,7 +130,7 @@ When you need to search the unity API, you can use :
 dotnet build .\src\Microsoft.Unity.Analyzers.slnx
 
 # Run tests with Microsoft Testing Platform
-dotnet .\src\Microsoft.Unity.Analyzers.Tests\bin\Debug\net10.0\Microsoft.Unity.Analyzers.Tests.dll --retry-failed-tests 3 --filter-not-class Microsoft.Unity.Analyzers.Tests.ConsistencyTests
+dotnet .\src\Microsoft.Unity.Analyzers.Tests\bin\Debug\net11.0\Microsoft.Unity.Analyzers.Tests.dll --retry-failed-tests 3 --filter-not-class Microsoft.Unity.Analyzers.Tests.ConsistencyTests
 ```
 
 Indeed we want to skip ConsistencyTests when developping new diagnostics because those tests are doing http-requests on documentation.
