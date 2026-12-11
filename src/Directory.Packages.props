@@ -4,7 +4,7 @@
   </PropertyGroup>
   <ItemGroup>
     <!-- Global Analyzers -->
-    <GlobalPackageReference Include="Microsoft.VisualStudio.Threading.Analyzers" Version="18.12.1" />
+    <GlobalPackageReference Include="Microsoft.VisualStudio.Threading.Analyzers" Version="18.13.4" />
   </ItemGroup>
   <ItemGroup>
     <!-- Infrastructure -->
