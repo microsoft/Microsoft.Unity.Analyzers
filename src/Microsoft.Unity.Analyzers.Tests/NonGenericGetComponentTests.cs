@@ -203,7 +203,7 @@ class Camera : MonoBehaviour
 	}
 
 	[Fact]
-	public async Task GetComponentTypeVariable()
+	public Task GetComponentTypeVariable()
 	{
 		const string test = @"
 using UnityEngine;
@@ -220,11 +220,11 @@ class Camera : MonoBehaviour
 
 		// We're assuming that using GetComponent with anything else than a typeof
 		// argument is from a computation that makes it impossible to use the generic form
-		await VerifyCSharpDiagnosticAsync(test);
+		return VerifyCSharpDiagnosticAsync(test);
 	}
 
 	[Fact]
-	public async Task GetComponentGeneric()
+	public Task GetComponentGeneric()
 	{
 		const string test = @"
 using UnityEngine;
@@ -239,7 +239,7 @@ class Camera : MonoBehaviour
 ";
 
 		// Verify we're not misreporting an already generic usage
-		await VerifyCSharpDiagnosticAsync(test);
+		return VerifyCSharpDiagnosticAsync(test);
 	}
 
 	[Fact]

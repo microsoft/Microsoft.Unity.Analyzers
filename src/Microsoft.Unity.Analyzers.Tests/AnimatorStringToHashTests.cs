@@ -52,7 +52,7 @@ class Test : MonoBehaviour
 	}
 
 	[Fact]
-	public async Task AnimatorPlayWithVariable_NoDiagnostic()
+	public Task AnimatorPlayWithVariable_NoDiagnostic()
 	{
 		const string test = @"
 using UnityEngine;
@@ -69,11 +69,11 @@ class Test : MonoBehaviour
 }
 ";
 
-		await VerifyCSharpDiagnosticAsync(test);
+		return VerifyCSharpDiagnosticAsync(test);
 	}
 
 	[Fact]
-	public async Task NonAnimatorType_NoDiagnostic()
+	public Task NonAnimatorType_NoDiagnostic()
 	{
 		const string test = @"
 using UnityEngine;
@@ -94,7 +94,7 @@ class Test : MonoBehaviour
 }
 ";
 
-		await VerifyCSharpDiagnosticAsync(test);
+		return VerifyCSharpDiagnosticAsync(test);
 	}
 
 	[Fact]
@@ -263,7 +263,7 @@ class Test : MonoBehaviour
 	}
 
 	[Fact]
-	public async Task AnimatorWithAlreadyHashedCall_NoDiagnostic()
+	public Task AnimatorWithAlreadyHashedCall_NoDiagnostic()
 	{
 		const string test = @"
 using UnityEngine;
@@ -280,7 +280,7 @@ class Test : MonoBehaviour
 }
 ";
 
-		await VerifyCSharpDiagnosticAsync(test);
+		return VerifyCSharpDiagnosticAsync(test);
 	}
 
 	[Fact]
@@ -326,7 +326,7 @@ class Test : MonoBehaviour
 	}
 
 	[Fact]
-	public async Task AnimatorWithConstString_NoDiagnostic()
+	public Task AnimatorWithConstString_NoDiagnostic()
 	{
 		const string test = @"
 using UnityEngine;
@@ -343,11 +343,11 @@ class Test : MonoBehaviour
 }
 ";
 
-		await VerifyCSharpDiagnosticAsync(test);
+		return VerifyCSharpDiagnosticAsync(test);
 	}
 
 	[Fact]
-	public async Task AnimatorWithMethodParameter_NoDiagnostic()
+	public Task AnimatorWithMethodParameter_NoDiagnostic()
 	{
 		const string test = @"
 using UnityEngine;
@@ -363,7 +363,7 @@ class Test : MonoBehaviour
 }
 ";
 
-		await VerifyCSharpDiagnosticAsync(test);
+		return VerifyCSharpDiagnosticAsync(test);
 	}
 
 	[Fact]
@@ -408,7 +408,7 @@ class Test : MonoBehaviour
 	}
 
 	[Fact]
-	public async Task AnimatorMultipleCalls()
+	public Task AnimatorMultipleCalls()
 	{
 		const string test = @"
 using UnityEngine;
@@ -433,7 +433,7 @@ class Test : MonoBehaviour
 			.WithLocation(11, 9)
 			.WithArguments("SetBool", "IsRunning");
 
-		await VerifyCSharpDiagnosticAsync(test, diagnostic1, diagnostic2);
+		return VerifyCSharpDiagnosticAsync(test, diagnostic1, diagnostic2);
 	}
 
 	[Fact]
@@ -486,7 +486,7 @@ class Test : MonoBehaviour
 	[InlineData("    private static readonly int AttackHash = Animator.StringToHash(\"Idle\");\n")]
 	[InlineData("    private static readonly int AttackHash = Shader.PropertyToID(\"Attack\");\n")]
 	[InlineData("    private static int AttackHash = Animator.StringToHash(\"Attack\");\n")]
-	public async Task UnrelatedHashFieldIsNotReused(string member)
+	public Task UnrelatedHashFieldIsNotReused(string member)
 	{
 		var test = $@"
 using UnityEngine;
@@ -505,11 +505,11 @@ class Test : MonoBehaviour
 				"    private static readonly int AttackHash1 = Animator.StringToHash(\"Attack\");\n" + member)
 			.Replace("_animator.Play(\"Attack\")", "_animator.Play(AttackHash1)");
 
-		await VerifyCSharpFixAsync(test, fixedTest);
+		return VerifyCSharpFixAsync(test, fixedTest);
 	}
 
 	[Fact]
-	public async Task ExistingHashFieldWithDifferentName()
+	public Task ExistingHashFieldWithDifferentName()
 	{
 		const string test = @"
 using UnityEngine;
@@ -526,6 +526,6 @@ class Test : MonoBehaviour
 }
 ";
 
-		await VerifyCSharpFixAsync(test, test.Replace("_animator.Play(\"Attack\")", "_animator.Play(CachedAttack)"));
+		return VerifyCSharpFixAsync(test, test.Replace("_animator.Play(\"Attack\")", "_animator.Play(CachedAttack)"));
 	}
 }

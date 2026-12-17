@@ -11,7 +11,7 @@ namespace Microsoft.Unity.Analyzers.Tests;
 public class MessageSuppressorTests : BaseSuppressorVerifierTest<MessageSuppressor>
 {
 	[Fact]
-	public async Task UnusedStaticMethodAndParametersSuppressed()
+	public Task UnusedStaticMethodAndParametersSuppressed()
 	{
 		const string test = @"
 using UnityEditor;
@@ -30,11 +30,11 @@ class Processor : AssetPostprocessor
 			ExpectSuppressor(MessageSuppressor.ParameterRule).WithLocation(6, 68),
 		};
 
-		await VerifyCSharpDiagnosticAsync(test, suppressors);
+		return VerifyCSharpDiagnosticAsync(test, suppressors);
 	}
 
 	[Fact]
-	public async Task UnusedAwaitableStaticMethodAndParametersSuppressed()
+	public Task UnusedAwaitableStaticMethodAndParametersSuppressed()
 	{
 		const string test = @"
 using UnityEngine;
@@ -55,12 +55,12 @@ class Processor : AssetPostprocessor
 			ExpectSuppressor(MessageSuppressor.ParameterRule).WithLocation(7, 85),
 		};
 
-		await VerifyCSharpDiagnosticAsync(test, suppressors);
+		return VerifyCSharpDiagnosticAsync(test, suppressors);
 	}
 
 
 	[Fact]
-	public async Task UnusedMethodSuppressed()
+	public Task UnusedMethodSuppressed()
 	{
 		const string test = @"
 using UnityEngine;
@@ -76,11 +76,11 @@ public class TestScript : MonoBehaviour
 		var suppressor = ExpectSuppressor(MessageSuppressor.MethodRule)
 			.WithLocation(6, 18);
 
-		await VerifyCSharpDiagnosticAsync(test, suppressor);
+		return VerifyCSharpDiagnosticAsync(test, suppressor);
 	}
 
 	[Fact]
-	public async Task UnusedAwaitableMethodSuppressed()
+	public Task UnusedAwaitableMethodSuppressed()
 	{
 		const string test = @"
 using UnityEngine;
@@ -97,12 +97,12 @@ public class TestScript : MonoBehaviour
 		var suppressor = ExpectSuppressor(MessageSuppressor.MethodRule)
 			.WithLocation(6, 29);
 
-		await VerifyCSharpDiagnosticAsync(test, suppressor);
+		return VerifyCSharpDiagnosticAsync(test, suppressor);
 	}
 
 
 	[Fact]
-	public async Task UnusedMethodWithCrefSuppressed()
+	public Task UnusedMethodWithCrefSuppressed()
 	{
 		const string test = @"
 using UnityEngine;
@@ -123,11 +123,11 @@ public class TestScript : MonoBehaviour
 		var suppressor = ExpectSuppressor(MessageSuppressor.MethodCrefRule)
 			.WithLocation(6, 18);
 
-		await VerifyCSharpDiagnosticAsync(test, suppressor);
+		return VerifyCSharpDiagnosticAsync(test, suppressor);
 	}
 
 	[Fact]
-	public async Task UnusedParameterSuppressed()
+	public Task UnusedParameterSuppressed()
 	{
 		const string test = @"
 using UnityEngine;
@@ -144,11 +144,11 @@ public class TestScript : MonoBehaviour
 		var suppressor = ExpectSuppressor(MessageSuppressor.ParameterRule)
 			.WithLocation(6, 35);
 
-		await VerifyCSharpDiagnosticAsync(test, suppressor);
+		return VerifyCSharpDiagnosticAsync(test, suppressor);
 	}
 
 	[Fact]
-	public async Task UnusedMethodScriptedImporterSuppressed()
+	public Task UnusedMethodScriptedImporterSuppressed()
 	{
 		const string test = @"
 using System;
@@ -187,6 +187,6 @@ internal class Test : ScriptedImporter
 			ExpectSuppressor(MessageSuppressor.MethodRule).WithLocation(16, 18),
 		};
 
-		await VerifyCSharpDiagnosticAsync(test, suppressors);
+		return VerifyCSharpDiagnosticAsync(test, suppressors);
 	}
 }

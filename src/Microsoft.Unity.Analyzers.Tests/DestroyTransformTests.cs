@@ -11,7 +11,7 @@ namespace Microsoft.Unity.Analyzers.Tests;
 public class DestroyTransformTests : BaseCodeFixVerifierTest<DestroyTransformAnalyzer, DestroyTransformCodeFix>
 {
 	[Fact]
-	public async Task TestValidDestroy()
+	public Task TestValidDestroy()
 	{
 		const string test = @"
 using UnityEngine;
@@ -24,7 +24,7 @@ class Camera : MonoBehaviour
 }
 ";
 
-		await VerifyCSharpDiagnosticAsync(test);
+		return VerifyCSharpDiagnosticAsync(test);
 	}
 
 	[Fact]

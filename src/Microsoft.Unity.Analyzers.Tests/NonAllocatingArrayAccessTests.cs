@@ -87,9 +87,9 @@ public class NonAllocatingArrayAccessTests : BaseCodeFixVerifierTest<NonAllocati
 	[InlineData("object", "Debug.Log(nameof(Input.touches.Length));")]
 	[InlineData("ContactPoint[]", "Debug.Log(value.Length);")]
 	[InlineData("Touch[]", "Debug.Log(value[i]);")]
-	public async Task OtherUsage(string type, string statement)
+	public Task OtherUsage(string type, string statement)
 	{
-		await VerifyCSharpDiagnosticAsync(Source(type, statement));
+		return VerifyCSharpDiagnosticAsync(Source(type, statement));
 	}
 
 	[Theory]
@@ -114,13 +114,13 @@ public class NonAllocatingArrayAccessTests : BaseCodeFixVerifierTest<NonAllocati
 	[InlineData("Collision2D", "Debug.Log(value.contacts[(uint)i]);")]
 	[InlineData("object", "Debug.Log(Input.touches[(long)i]);")]
 	[InlineData("object", "Debug.Log(Input.accelerationEvents[(long)i]);")]
-	public async Task NotAValueReadWithIntIndex(string type, string statement)
+	public Task NotAValueReadWithIntIndex(string type, string statement)
 	{
-		await VerifyCSharpDiagnosticAsync(Source(type, statement));
+		return VerifyCSharpDiagnosticAsync(Source(type, statement));
 	}
 
 	[Fact]
-	public async Task UnrelatedProperty()
+	public Task UnrelatedProperty()
 	{
 		var test = Source("Other", "Debug.Log(value.contacts.Length); Debug.Log(value.contacts[i]);") + @"
 class Other
@@ -130,13 +130,13 @@ class Other
     public int GetContact(int index) => 0;
 }";
 
-		await VerifyCSharpDiagnosticAsync(test);
+		return VerifyCSharpDiagnosticAsync(test);
 	}
 
 	[Theory]
 	[InlineData("value.contacts.Length")]
 	[InlineData("value.contacts[i]")]
-	public async Task HiddenReplacement(string expression)
+	public Task HiddenReplacement(string expression)
 	{
 		var test = Source("DerivedCollision", $"Debug.Log({expression});") + @"
 class DerivedCollision : Collision
@@ -145,29 +145,29 @@ class DerivedCollision : Collision
     public new ContactPoint GetContact(int index) => default;
 }";
 
-		await VerifyCSharpDiagnosticAsync(test);
+		return VerifyCSharpDiagnosticAsync(test);
 	}
 
 	[Fact]
-	public async Task MultipleReads()
+	public Task MultipleReads()
 	{
 		var test = Source("Collision", "Debug.Log(value.contacts.Length + value.contacts[i].point.x);");
 		var fixedTest = Source("Collision", "Debug.Log(value.contactCount + value.GetContact(i).point.x);");
 
-		await VerifyCSharpFixAsync(test, fixedTest);
+		return VerifyCSharpFixAsync(test, fixedTest);
 	}
 
 	[Fact]
-	public async Task ReceiverEvaluatedOnce()
+	public Task ReceiverEvaluatedOnce()
 	{
 		var test = Source("Collision", "Collision GetCollision() => value; Debug.Log(GetCollision().contacts[i]);");
 		var fixedTest = Source("Collision", "Collision GetCollision() => value; Debug.Log(GetCollision().GetContact(i));");
 
-		await VerifyCSharpFixAsync(test, fixedTest);
+		return VerifyCSharpFixAsync(test, fixedTest);
 	}
 
 	[Fact]
-	public async Task AwaitedIndex()
+	public Task AwaitedIndex()
 	{
 		const string test = @"
 using UnityEngine;
@@ -181,7 +181,7 @@ class Example
     }
 }";
 
-		await VerifyCSharpDiagnosticAsync(test);
+		return VerifyCSharpDiagnosticAsync(test);
 	}
 
 	private static string Source(string type, string statement, string extraUsing = "")

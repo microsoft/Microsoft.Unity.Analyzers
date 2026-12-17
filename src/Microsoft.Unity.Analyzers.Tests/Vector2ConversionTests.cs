@@ -50,7 +50,7 @@ class Camera : MonoBehaviour
 	}
 
 	[Fact]
-	public async Task DoNotUseConversionWithoutSameIdentifierTest()
+	public Task DoNotUseConversionWithoutSameIdentifierTest()
 	{
 		const string test = @"
 using UnityEngine;
@@ -67,11 +67,11 @@ class Camera : MonoBehaviour
 }
 ";
 
-		await VerifyCSharpDiagnosticAsync(test);
+		return VerifyCSharpDiagnosticAsync(test);
 	}
 
 	[Fact]
-	public async Task DoNotUseConversionWithoutNonZeroZTest()
+	public Task DoNotUseConversionWithoutNonZeroZTest()
 	{
 		const string test = @"
 using UnityEngine;
@@ -87,7 +87,7 @@ class Camera : MonoBehaviour
 }
 ";
 
-		await VerifyCSharpDiagnosticAsync(test);
+		return VerifyCSharpDiagnosticAsync(test);
 	}
 
 	[Fact]
@@ -132,7 +132,7 @@ class Camera : MonoBehaviour
 	}
 
 	[Fact]
-	public async Task NoAmbiguousMethodCallTest()
+	public Task NoAmbiguousMethodCallTest()
 	{
 		const string test = @"
 using UnityEngine;
@@ -153,7 +153,7 @@ class Camera : MonoBehaviour
 }
 ";
 
-		await VerifyCSharpDiagnosticAsync(test);
+		return VerifyCSharpDiagnosticAsync(test);
 	}
 
 	[Fact]

@@ -11,7 +11,7 @@ namespace Microsoft.Unity.Analyzers.Tests;
 public class UnusedMethodSuppressorTests : BaseSuppressorVerifierTest<UnusedMethodSuppressor>
 {
 	[Fact]
-	public async Task UnusedMethodSuppressed()
+	public Task UnusedMethodSuppressed()
 	{
 		const string test = @"
 using UnityEngine;
@@ -32,11 +32,11 @@ class Camera : MonoBehaviour
 		var suppressor = ExpectSuppressor(UnusedMethodSuppressor.Rule)
 			.WithLocation(11, 18);
 
-		await VerifyCSharpDiagnosticAsync(test, suppressor);
+		return VerifyCSharpDiagnosticAsync(test, suppressor);
 	}
 
 	[Fact]
-	public async Task UnusedMethodIsInvokingSuppressed()
+	public Task UnusedMethodIsInvokingSuppressed()
 	{
 		const string test = @"
 using UnityEngine;
@@ -57,11 +57,11 @@ class Camera : MonoBehaviour
 		var suppressor = ExpectSuppressor(UnusedMethodSuppressor.Rule)
 			.WithLocation(11, 18);
 
-		await VerifyCSharpDiagnosticAsync(test, suppressor);
+		return VerifyCSharpDiagnosticAsync(test, suppressor);
 	}
 
 	[Fact]
-	public async Task UnusedMethodMixedTypes()
+	public Task UnusedMethodMixedTypes()
 	{
 		const string test = @"
 using UnityEngine;
@@ -86,6 +86,6 @@ class A : MonoBehaviour
 		var suppressor = ExpectSuppressor(UnusedMethodSuppressor.Rule)
 			.WithLocation(15, 14);
 
-		await VerifyCSharpDiagnosticAsync(test, suppressor);
+		return VerifyCSharpDiagnosticAsync(test, suppressor);
 	}
 }

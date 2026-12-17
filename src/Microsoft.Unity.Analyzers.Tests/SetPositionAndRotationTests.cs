@@ -134,7 +134,7 @@ class Camera : MonoBehaviour
 	}
 
 	[Fact]
-	public async Task MultiplePositionChanges()
+	public Task MultiplePositionChanges()
 	{
 		const string test = @"
 using UnityEngine;
@@ -149,11 +149,11 @@ class Camera : MonoBehaviour
 }
 ";
 
-		await VerifyCSharpDiagnosticAsync(test);
+		return VerifyCSharpDiagnosticAsync(test);
 	}
 
 	[Fact]
-	public async Task SeparateBlocks()
+	public Task SeparateBlocks()
 	{
 		const string test = @"
 using UnityEngine;
@@ -172,7 +172,7 @@ class Camera : MonoBehaviour
 }
 ";
 
-		await VerifyCSharpDiagnosticAsync(test);
+		return VerifyCSharpDiagnosticAsync(test);
 	}
 
 	[Fact]
@@ -252,7 +252,7 @@ class Camera : MonoBehaviour
 	}
 
 	[Fact]
-	public async Task DistinctMemberExpression()
+	public Task DistinctMemberExpression()
 	{
 		const string test = @"
 using UnityEngine;
@@ -269,7 +269,7 @@ class Camera : MonoBehaviour
 }
 ";
 
-		await VerifyCSharpDiagnosticAsync(test);
+		return VerifyCSharpDiagnosticAsync(test);
 	}
 
 	[Fact]
@@ -326,7 +326,7 @@ class Camera : MonoBehaviour
 	}
 
 	[Fact]
-	public async Task RotationReusingPosition()
+	public Task RotationReusingPosition()
 	{
 		// https://github.com/microsoft/Microsoft.Unity.Analyzers/issues/428
 
@@ -349,11 +349,11 @@ class Camera : MonoBehaviour
 }
 ";
 
-		await VerifyCSharpDiagnosticAsync(test);
+		return VerifyCSharpDiagnosticAsync(test);
 	}
 
 	[Fact]
-	public async Task RotationReusingPositionWithThisSemantic()
+	public Task RotationReusingPositionWithThisSemantic()
 	{
 		// Test semantic equivalence in expression reuse detection
 		// transform.position in line 1 should be detected as reused in line 2 even with this. prefix
@@ -377,7 +377,7 @@ class Camera : MonoBehaviour
 }
 ";
 
-		await VerifyCSharpDiagnosticAsync(test);
+		return VerifyCSharpDiagnosticAsync(test);
 	}
 
 	[Fact]

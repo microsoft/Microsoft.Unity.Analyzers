@@ -15,7 +15,7 @@ public class NullableReferenceTypesSuppressorTest : BaseSuppressorVerifierTest<N
 	public const string WarningPropertyFormat = "Non-nullable {0} '{1}' must contain a non-null value when exiting constructor. Consider adding the 'required' modifier or declaring the property as nullable.";
 
 	[Fact]
-	public async Task NonUnityClassIsExemptFromSuppressions()
+	public Task NonUnityClassIsExemptFromSuppressions()
 	{
 		const string test = @"
 #nullable enable
@@ -56,11 +56,11 @@ namespace Assets.Scripts
 				.WithLocation(11, 28),
 		];
 
-		await VerifyCSharpDiagnosticAsync(context, test, diagnostics);
+		return VerifyCSharpDiagnosticAsync(context, test, diagnostics);
 	}
 
 	[Fact]
-	public async Task NonUnityNullableReferenceTypesSuppressed()
+	public Task NonUnityNullableReferenceTypesSuppressed()
 	{
 		const string test = @"
 #nullable enable
@@ -102,11 +102,11 @@ namespace Assets.Scripts
 			ExpectSuppressor(NullableReferenceTypesSuppressor.Rule).WithLocation(15, 32), //property2
 		];
 
-		await VerifyCSharpDiagnosticAsync(context, test, suppressors);
+		return VerifyCSharpDiagnosticAsync(context, test, suppressors);
 	}
 
 	[Fact]
-	public async Task NullableReferenceTypesSuppressed()
+	public Task NullableReferenceTypesSuppressed()
 	{
 		const string test = @"
 #nullable enable
@@ -172,6 +172,6 @@ public class TestScript : MonoBehaviour
 			.WithLanguageVersion(LanguageVersion.CSharp8)
 			.WithAnalyzerFilter("CS0169");
 
-		await VerifyCSharpDiagnosticAsync(context, test, suppressors);
+		return VerifyCSharpDiagnosticAsync(context, test, suppressors);
 	}
 }

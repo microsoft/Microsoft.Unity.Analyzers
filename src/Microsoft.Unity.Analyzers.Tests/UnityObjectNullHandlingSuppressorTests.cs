@@ -12,7 +12,7 @@ namespace Microsoft.Unity.Analyzers.Tests;
 public class UnityObjectNullHandlingSuppressorTests : BaseSuppressorVerifierTest<UnityObjectNullHandlingSuppressor>
 {
 	[Fact]
-	public async Task NullCoalescingSuppressed()
+	public Task NullCoalescingSuppressed()
 	{
 		const string test = @"
 using UnityEngine;
@@ -31,11 +31,11 @@ class Camera : MonoBehaviour
 		var suppressor = ExpectSuppressor(UnityObjectNullHandlingSuppressor.NullCoalescingRule)
 			.WithLocation(11, 16);
 
-		await VerifyCSharpDiagnosticAsync(test, suppressor);
+		return VerifyCSharpDiagnosticAsync(test, suppressor);
 	}
 
 	[Fact]
-	public async Task NullCoalescingParenthesisSuppressed()
+	public Task NullCoalescingParenthesisSuppressed()
 	{
 		const string test = @"
 using UnityEngine;
@@ -54,11 +54,11 @@ class Camera : MonoBehaviour
 		var suppressor = ExpectSuppressor(UnityObjectNullHandlingSuppressor.NullCoalescingRule)
 			.WithLocation(11, 16);
 
-		await VerifyCSharpDiagnosticAsync(test, suppressor);
+		return VerifyCSharpDiagnosticAsync(test, suppressor);
 	}
 
 	[Fact]
-	public async Task NullCoalescingMethodArgumentSuppressed()
+	public Task NullCoalescingMethodArgumentSuppressed()
 	{
 		const string test = @"
 using UnityEngine;
@@ -82,12 +82,12 @@ class Camera : MonoBehaviour
 		var suppressor = ExpectSuppressor(UnityObjectNullHandlingSuppressor.NullCoalescingRule)
 			.WithLocation(16, 23);
 
-		await VerifyCSharpDiagnosticAsync(test, suppressor);
+		return VerifyCSharpDiagnosticAsync(test, suppressor);
 	}
 
 
 	[Fact]
-	public async Task NullPropagationSuppressed()
+	public Task NullPropagationSuppressed()
 	{
 		const string test = @"
 using UnityEngine;
@@ -103,11 +103,11 @@ class Camera : MonoBehaviour
 		var suppressor = ExpectSuppressor(UnityObjectNullHandlingSuppressor.NullPropagationRule)
 			.WithLocation(8, 17);
 
-		await VerifyCSharpDiagnosticAsync(test, suppressor);
+		return VerifyCSharpDiagnosticAsync(test, suppressor);
 	}
 
 	[Fact]
-	public async Task NullPropagationParenthesisSuppressed()
+	public Task NullPropagationParenthesisSuppressed()
 	{
 		const string test = @"
 using UnityEngine;
@@ -123,11 +123,11 @@ class Camera : MonoBehaviour
 		var suppressor = ExpectSuppressor(UnityObjectNullHandlingSuppressor.NullPropagationRule)
 			.WithLocation(8, 17);
 
-		await VerifyCSharpDiagnosticAsync(test, suppressor);
+		return VerifyCSharpDiagnosticAsync(test, suppressor);
 	}
 
 	[Fact]
-	public async Task NullPropagationMethodArgumentSuppressed()
+	public Task NullPropagationMethodArgumentSuppressed()
 	{
 		const string test = @"
 using UnityEngine;
@@ -146,11 +146,11 @@ class Camera : MonoBehaviour
 		var suppressor = ExpectSuppressor(UnityObjectNullHandlingSuppressor.NullPropagationRule)
 			.WithLocation(11, 16);
 
-		await VerifyCSharpDiagnosticAsync(test, suppressor);
+		return VerifyCSharpDiagnosticAsync(test, suppressor);
 	}
 
 	[Fact]
-	public async Task CoalescingAssignmentSuppressed()
+	public Task CoalescingAssignmentSuppressed()
 	{
 		const string test = @"
 using UnityEngine;
@@ -170,11 +170,11 @@ class Camera : MonoBehaviour
 		var suppressor = ExpectSuppressor(UnityObjectNullHandlingSuppressor.CoalescingAssignmentRule)
 			.WithLocation(11, 18);
 
-		await VerifyCSharpDiagnosticAsync(test, suppressor);
+		return VerifyCSharpDiagnosticAsync(test, suppressor);
 	}
 
 	[Fact]
-	public async Task CoalescingAssignmentNotSuppressedForRegularObjects()
+	public Task CoalescingAssignmentNotSuppressedForRegularObjects()
 	{
 		const string test = @"
 using UnityEngine;
@@ -194,11 +194,11 @@ class Camera : MonoBehaviour
 			.WithLocation(11, 18)
 			.WithMessage("Use compound assignment");
 
-		await VerifyCSharpDiagnosticAsync(test, diagnostic);
+		return VerifyCSharpDiagnosticAsync(test, diagnostic);
 	}
 
 	[Fact]
-	public async Task UseIsNullSuppressed()
+	public Task UseIsNullSuppressed()
 	{
 		const string test = @"
 using UnityEngine;
@@ -216,12 +216,12 @@ class Camera : MonoBehaviour
 		var suppressor = ExpectSuppressor(UnityObjectNullHandlingSuppressor.UseIsNullRule)
 			.WithLocation(8, 13);
 
-		await VerifyCSharpDiagnosticAsync(test, suppressor);
+		return VerifyCSharpDiagnosticAsync(test, suppressor);
 	}
 
 
 	[Fact]
-	public async Task UseIsNullFromObjectSuppressed()
+	public Task UseIsNullFromObjectSuppressed()
 	{
 		const string test = @"
 using UnityEngine;
@@ -239,11 +239,11 @@ class Camera : MonoBehaviour
 		var suppressor = ExpectSuppressor(UnityObjectNullHandlingSuppressor.UseIsNullRule)
 			.WithLocation(8, 20);
 
-		await VerifyCSharpDiagnosticAsync(test, suppressor);
+		return VerifyCSharpDiagnosticAsync(test, suppressor);
 	}
 
 	[Fact]
-	public async Task IfNullCoalescingSuppressed()
+	public Task IfNullCoalescingSuppressed()
 	{
 		const string test = @"
 using UnityEngine;
@@ -263,11 +263,11 @@ class Camera : MonoBehaviour
 		var suppressor = ExpectSuppressor(UnityObjectNullHandlingSuppressor.IfNullCoalescingRule)
 			.WithLocation(9, 3);
 
-		await VerifyCSharpDiagnosticAsync(test, suppressor);
+		return VerifyCSharpDiagnosticAsync(test, suppressor);
 	}
 
 	[Fact]
-	public async Task LegitUseIsNullNotSuppressed()
+	public Task LegitUseIsNullNotSuppressed()
 	{
 		const string test = @"
 using UnityEngine;
@@ -285,6 +285,6 @@ class Camera : MonoBehaviour
 			.Default
 			.WithAnalyzerFilter(UnityObjectNullHandlingSuppressor.UseIsNullRule.SuppressedDiagnosticId);
 
-		await VerifyCSharpDiagnosticAsync(context, test);
+		return VerifyCSharpDiagnosticAsync(context, test);
 	}
 }

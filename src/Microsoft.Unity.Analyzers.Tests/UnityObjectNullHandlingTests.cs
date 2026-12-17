@@ -648,7 +648,7 @@ class Camera : MonoBehaviour
 	}
 
 	[Fact]
-	public async Task CoalescingAssignmentForRegularObjects()
+	public Task CoalescingAssignmentForRegularObjects()
 	{
 		const string test = @"
 using UnityEngine;
@@ -665,7 +665,7 @@ class Camera : MonoBehaviour
 }
 ";
 
-		await VerifyCSharpDiagnosticAsync(test);
+		return VerifyCSharpDiagnosticAsync(test);
 	}
 
 	[Fact]
@@ -745,7 +745,7 @@ class Camera : MonoBehaviour
 	}
 
 	[Fact]
-	public async Task IsRegularPatternExpression()
+	public Task IsRegularPatternExpression()
 	{
 		const string test = @"
 using UnityEngine;
@@ -761,6 +761,6 @@ class Camera : MonoBehaviour
 }
 ";
 
-		await VerifyCSharpDiagnosticAsync(test);
+		return VerifyCSharpDiagnosticAsync(test);
 	}
 }

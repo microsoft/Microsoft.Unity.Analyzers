@@ -11,7 +11,7 @@ namespace Microsoft.Unity.Analyzers.Tests;
 public class GetComponentIncorrectTypeTests : BaseDiagnosticVerifierTest<GetComponentIncorrectTypeAnalyzer>
 {
 	[Fact]
-	public async Task GetComponentInterfaceTypeTest()
+	public Task GetComponentInterfaceTypeTest()
 	{
 		const string test = @"
 using System;
@@ -28,11 +28,11 @@ class Camera : MonoBehaviour
 }
 ";
 
-		await VerifyCSharpDiagnosticAsync(test);
+		return VerifyCSharpDiagnosticAsync(test);
 	}
 
 	[Fact]
-	public async Task GetComponentCorrectTypeTest()
+	public Task GetComponentCorrectTypeTest()
 	{
 		const string test = @"
 using UnityEngine;
@@ -48,11 +48,11 @@ class Camera : MonoBehaviour
 }
 ";
 
-		await VerifyCSharpDiagnosticAsync(test);
+		return VerifyCSharpDiagnosticAsync(test);
 	}
 
 	[Fact]
-	public async Task GetComponentIncorrectTypeTest()
+	public Task GetComponentIncorrectTypeTest()
 	{
 		const string test = @"
 using UnityEngine;
@@ -72,11 +72,11 @@ class Camera : MonoBehaviour
 			.WithLocation(10, 13)
 			.WithArguments("Int32");
 
-		await VerifyCSharpDiagnosticAsync(test, diagnostic);
+		return VerifyCSharpDiagnosticAsync(test, diagnostic);
 	}
 
 	[Fact]
-	public async Task TryGetComponentIncorrectTypeTest()
+	public Task TryGetComponentIncorrectTypeTest()
 	{
 		const string test = @"
 using UnityEngine;
@@ -95,11 +95,11 @@ class Camera : MonoBehaviour
 			.WithLocation(8, 14)
 			.WithArguments("Int32");
 
-		await VerifyCSharpDiagnosticAsync(test, diagnostic);
+		return VerifyCSharpDiagnosticAsync(test, diagnostic);
 	}
 
 	[Fact]
-	public async Task GetComponentLegacyInconclusiveTest()
+	public Task GetComponentLegacyInconclusiveTest()
 	{
 		const string test = @"
 using UnityEngine;
@@ -113,11 +113,11 @@ class Camera : MonoBehaviour
     }
 }
 ";
-		await VerifyCSharpDiagnosticAsync(test);
+		return VerifyCSharpDiagnosticAsync(test);
 	}
 
 	[Fact]
-	public async Task GetGenericMethodComponentCorrectTest()
+	public Task GetGenericMethodComponentCorrectTest()
 	{
 		const string test = @"
 using UnityEngine;
@@ -130,11 +130,11 @@ class Camera : MonoBehaviour
     }
 }
 ";
-		await VerifyCSharpDiagnosticAsync(test);
+		return VerifyCSharpDiagnosticAsync(test);
 	}
 
 	[Fact]
-	public async Task GetGenericClassComponentCorrectTest()
+	public Task GetGenericClassComponentCorrectTest()
 	{
 		const string test = @"
 using UnityEngine;
@@ -147,11 +147,11 @@ class Camera<T> : MonoBehaviour where T : Component
     }
 }
 ";
-		await VerifyCSharpDiagnosticAsync(test);
+		return VerifyCSharpDiagnosticAsync(test);
 	}
 
 	[Fact]
-	public async Task GetGenericClassComponentInconclusiveTest()
+	public Task GetGenericClassComponentInconclusiveTest()
 	{
 		const string test = @"
 using UnityEngine;
@@ -166,11 +166,11 @@ class Camera<T> : MonoBehaviour
 }
 ";
 
-		await VerifyCSharpDiagnosticAsync(test);
+		return VerifyCSharpDiagnosticAsync(test);
 	}
 
 	[Fact]
-	public async Task GetGenericMethodInconclusiveTest()
+	public Task GetGenericMethodInconclusiveTest()
 	{
 		const string test = @"
 using UnityEngine;
@@ -185,11 +185,11 @@ class Camera : MonoBehaviour
 }
 ";
 
-		await VerifyCSharpDiagnosticAsync(test);
+		return VerifyCSharpDiagnosticAsync(test);
 	}
 
 	[Fact]
-	public async Task GetGenericMethodExplicitInterfaceCorrectTest()
+	public Task GetGenericMethodExplicitInterfaceCorrectTest()
 	{
 		const string test = @"
 using UnityEngine;
@@ -209,11 +209,11 @@ class Camera : MonoBehaviour
     private interface IMyInterface { }
 }
 ";
-		await VerifyCSharpDiagnosticAsync(test);
+		return VerifyCSharpDiagnosticAsync(test);
 	}
 
 	[Fact]
-	public async Task GetGenericMethodExplicitTypeCorrectTest()
+	public Task GetGenericMethodExplicitTypeCorrectTest()
 	{
 		const string test = @"
 using UnityEngine;
@@ -231,11 +231,11 @@ class Camera : MonoBehaviour
     }
 }
 ";
-		await VerifyCSharpDiagnosticAsync(test);
+		return VerifyCSharpDiagnosticAsync(test);
 	}
 
 	[Fact]
-	public async Task GetGenericMethodExplicitTypeIncorrectTest()
+	public Task GetGenericMethodExplicitTypeIncorrectTest()
 	{
 		const string test = @"
 using System;
@@ -258,11 +258,11 @@ class Camera : MonoBehaviour
 			.WithLocation(14, 9)
 			.WithArguments("T");
 
-		await VerifyCSharpDiagnosticAsync(test, diagnostic);
+		return VerifyCSharpDiagnosticAsync(test, diagnostic);
 	}
 
 	[Fact]
-	public async Task GetGenericMethodTypeReferenceConstraintInconclusiveTest()
+	public Task GetGenericMethodTypeReferenceConstraintInconclusiveTest()
 	{
 		const string test = @"
 using UnityEngine;
@@ -287,6 +287,6 @@ class Camera : MonoBehaviour
 }
 ";
 
-		await VerifyCSharpDiagnosticAsync(test);
+		return VerifyCSharpDiagnosticAsync(test);
 	}
 }

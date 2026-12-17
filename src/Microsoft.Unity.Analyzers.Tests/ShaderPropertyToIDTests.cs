@@ -31,9 +31,9 @@ public class ShaderPropertyToIDTests : BaseCodeFixVerifierTest<ShaderPropertyToI
 	}
 
 	[Fact]
-	public async Task FixOnlySelectedCall()
+	public Task FixOnlySelectedCall()
 	{
-		await VerifyCSharpFixAsync(
+		return VerifyCSharpFixAsync(
 			Source(ColorCall, ColorCall),
 			Source("ColorId", ColorCall, ColorField),
 			codeFixIndex: 0);
@@ -44,53 +44,53 @@ public class ShaderPropertyToIDTests : BaseCodeFixVerifierTest<ShaderPropertyToI
 	[InlineData("record Example")]
 	[InlineData("static class Example", "static ")]
 	[InlineData("class Example<T> : MonoBehaviour")]
-	public async Task TypeDeclarations(string declaration, string methodModifier = "")
+	public Task TypeDeclarations(string declaration, string methodModifier = "")
 	{
 		var test = Source(ColorCall, ColorCall, declaration: declaration, methodModifier: methodModifier);
 		var fixedTest = Source("ColorId", "ColorId", ColorField, declaration: declaration, methodModifier: methodModifier);
 
-		await VerifyCSharpFixAsync(test, fixedTest);
+		return VerifyCSharpFixAsync(test, fixedTest);
 	}
 
 	[Theory]
 	[InlineData("using S = UnityEngine.Shader;", "S.PropertyToID(\"_Color\")", "S")]
 	[InlineData("using static UnityEngine.Shader;", "PropertyToID(\"_Color\")", "")]
-	public async Task AliasedAndImportedCalls(string extraUsing, string expression, string factoryType)
+	public Task AliasedAndImportedCalls(string extraUsing, string expression, string factoryType)
 	{
 		var test = Source(expression, expression, extraUsing: extraUsing);
 		var factory = factoryType.Length == 0 ? "PropertyToID" : factoryType + ".PropertyToID";
 		var field = $"    private static readonly int ColorId = {factory}(\"_Color\");\n";
 
-		await VerifyCSharpFixAsync(test, Source("ColorId", "ColorId", field, extraUsing: extraUsing));
+		return VerifyCSharpFixAsync(test, Source("ColorId", "ColorId", field, extraUsing: extraUsing));
 	}
 
 	[Theory]
 	[InlineData("Shader.PropertyToID(PropertyName)")]
 	[InlineData("Shader.PropertyToID(\"_\" + \"Color\")")]
 	[InlineData("Shader.PropertyToID(nameof(PropertyName))")]
-	public async Task NonLiteralConstantsAreExcluded(string expression)
+	public Task NonLiteralConstantsAreExcluded(string expression)
 	{
 		const string member = "    private const string PropertyName = \"_Color\";\n";
-		await VerifyCSharpDiagnosticAsync(Source(expression, expression, member));
+		return VerifyCSharpDiagnosticAsync(Source(expression, expression, member));
 	}
 
 	[Fact]
-	public async Task LocalConstantsAreExcluded()
+	public Task LocalConstantsAreExcluded()
 	{
 		const string setup = "        const string propertyName = \"_Color\";\n";
 		const string calls = "Shader.PropertyToID(propertyName) + Shader.PropertyToID(propertyName)";
-		await VerifyCSharpDiagnosticAsync(Source(calls, "0", firstSetup: setup));
+		return VerifyCSharpDiagnosticAsync(Source(calls, "0", firstSetup: setup));
 	}
 
 	[Theory]
 	[InlineData("ColorId")]
 	[InlineData("ExistingColor")]
-	public async Task ReuseMatchingField(string name)
+	public Task ReuseMatchingField(string name)
 	{
 		var member = $"    private static readonly int {name} = Shader.PropertyToID(\"_Color\");\n";
 		var test = Source(ColorCall, ColorCall, member);
 
-		await VerifyCSharpFixAsync(test, Source(name, name, member));
+		return VerifyCSharpFixAsync(test, Source(name, name, member));
 	}
 
 	[Theory]
@@ -100,43 +100,43 @@ public class ShaderPropertyToIDTests : BaseCodeFixVerifierTest<ShaderPropertyToI
 	[InlineData("    private static int ColorId = Shader.PropertyToID(\"_Color\");\n")]
 	[InlineData("    private readonly int ColorId = Shader.PropertyToID(\"_Color\");\n")]
 	[InlineData("    private int ColorId => 42;\n")]
-	public async Task DoNotReuseUnrelatedOrMutableMembers(string member)
+	public Task DoNotReuseUnrelatedOrMutableMembers(string member)
 	{
 		var test = Source(ColorCall, ColorCall, member);
 		var newField = "    private static readonly int ColorId1 = Shader.PropertyToID(\"_Color\");\n";
 		if (member.Contains("=>"))
 			newField += "\n";
 
-		await VerifyCSharpFixAsync(test, Source("ColorId1", "ColorId1", newField + member));
+		return VerifyCSharpFixAsync(test, Source("ColorId1", "ColorId1", newField + member));
 	}
 
 	[Theory]
 	[InlineData(false)]
 	[InlineData(true)]
-	public async Task AvoidLocalNameConflicts(bool existingField)
+	public Task AvoidLocalNameConflicts(bool existingField)
 	{
 		var member = existingField ? ColorField : "";
 		var test = Source(ColorCall + " + ColorId", ColorCall, member, firstSetup: "        var ColorId = 42;\n");
 		var newField = "    private static readonly int ColorId1 = Shader.PropertyToID(\"_Color\");\n";
 		var fixedTest = Source("ColorId1 + ColorId", "ColorId1", newField + member, firstSetup: "        var ColorId = 42;\n");
 
-		await VerifyCSharpFixAsync(test, fixedTest);
+		return VerifyCSharpFixAsync(test, fixedTest);
 	}
 
 	[Theory]
 	[InlineData("_Main-Tex", "MainTexId")]
 	[InlineData("1st Texture", "_1stTextureId")]
 	[InlineData("", "Id")]
-	public async Task FieldNames(string property, string fieldName)
+	public Task FieldNames(string property, string fieldName)
 	{
 		var call = $"Shader.PropertyToID(\"{property}\")";
 		var field = $"    private static readonly int {fieldName} = {call};\n";
 
-		await VerifyCSharpFixAsync(Source(call, call), Source(fieldName, fieldName, field));
+		return VerifyCSharpFixAsync(Source(call, call), Source(fieldName, fieldName, field));
 	}
 
 	[Fact]
-	public async Task DifferentNamesWithTheSameFieldName()
+	public Task DifferentNamesWithTheSameFieldName()
 	{
 		var first = "Shader.PropertyToID(\"_Main-Tex\") + Shader.PropertyToID(\"_Main Tex\")";
 		var test = Source(first, first);
@@ -145,11 +145,11 @@ public class ShaderPropertyToIDTests : BaseCodeFixVerifierTest<ShaderPropertyToI
 			"    private static readonly int MainTexId = Shader.PropertyToID(\"_Main-Tex\");\n";
 		var fixedTest = Source("MainTexId + MainTexId1", "MainTexId + MainTexId1", fields);
 
-		await VerifyCSharpFixAsync(test, fixedTest);
+		return VerifyCSharpFixAsync(test, fixedTest);
 	}
 
 	[Fact]
-	public async Task ReuseFieldFromAnotherPartialDeclaration()
+	public Task ReuseFieldFromAnotherPartialDeclaration()
 	{
 		const string otherPart = @"
 partial class Example
@@ -159,7 +159,7 @@ partial class Example
 		var test = Source(ColorCall, ColorCall, declaration: "partial class Example : MonoBehaviour") + otherPart;
 		var fixedTest = Source("ExistingColor", "ExistingColor", declaration: "partial class Example : MonoBehaviour") + otherPart;
 
-		await VerifyCSharpFixAsync(test, fixedTest);
+		return VerifyCSharpFixAsync(test, fixedTest);
 	}
 
 	[Fact]
@@ -189,12 +189,12 @@ partial class Example
 	}
 
 	[Fact]
-	public async Task PreservesComments()
+	public Task PreservesComments()
 	{
 		var test = Source("Shader.PropertyToID(/* property */ \"_Color\") /* first */", ColorCall + " /* second */");
 		var fixedTest = Source("/* property */ ColorId /* first */", "ColorId /* second */", ColorField);
 
-		await VerifyCSharpFixAsync(test, fixedTest);
+		return VerifyCSharpFixAsync(test, fixedTest);
 	}
 
 	[Theory]
@@ -202,9 +202,9 @@ partial class Example
 	[InlineData("Shader.PropertyToID(PropertyName)", "Shader.PropertyToID(PropertyName)", "    private string PropertyName = \"_Color\";\n")]
 	[InlineData("ColorId", "0", ColorField)]
 	[InlineData("ColorId", "OtherColorId", ColorField + "    private static readonly int OtherColorId = Shader.PropertyToID(\"_Color\");\n")]
-	public async Task NonLiteralOrCachedCalls(string first, string second, string members = "")
+	public Task NonLiteralOrCachedCalls(string first, string second, string members = "")
 	{
-		await VerifyCSharpDiagnosticAsync(Source(first, second, members));
+		return VerifyCSharpDiagnosticAsync(Source(first, second, members));
 	}
 
 	[Fact]
@@ -244,21 +244,21 @@ class Example : MonoBehaviour
 	[InlineData("Shader.PropertyToID(\"_Color\"); Shader.PropertyToID(\"_Color\");")]
 	[InlineData("System.Action action = () => Shader.PropertyToID(\"_Color\"); action();")]
 	[InlineData("for (Shader.PropertyToID(\"_Color\"); System.Environment.TickCount < 0; Shader.PropertyToID(\"_Color\")) { }")]
-	public async Task DiscardedValues(string statement)
+	public Task DiscardedValues(string statement)
 	{
 		var test = Source("0", "0", firstSetup: "        " + statement + "\n");
-		await VerifyCSharpDiagnosticAsync(test);
+		return VerifyCSharpDiagnosticAsync(test);
 	}
 
 	[Fact]
-	public async Task ExpressionBodiedVoidMethod()
+	public Task ExpressionBodiedVoidMethod()
 	{
 		var test = Source("0", "0", "    void Method() => Shader.PropertyToID(\"_Color\");\n");
-		await VerifyCSharpDiagnosticAsync(test);
+		return VerifyCSharpDiagnosticAsync(test);
 	}
 
 	[Fact]
-	public async Task UnrelatedMethod()
+	public Task UnrelatedMethod()
 	{
 		const string otherType = @"
 static class OtherShader
@@ -267,7 +267,7 @@ static class OtherShader
 }";
 		var test = Source("OtherShader.PropertyToID(\"_Color\")", "OtherShader.PropertyToID(\"_Color\")") + otherType;
 
-		await VerifyCSharpDiagnosticAsync(test);
+		return VerifyCSharpDiagnosticAsync(test);
 	}
 
 	[Fact]
@@ -303,7 +303,7 @@ class Example
 	}
 
 	[Fact]
-	public async Task CallsInDifferentPartialDeclarations()
+	public Task CallsInDifferentPartialDeclarations()
 	{
 		const string otherPart = @"
 partial class Example
@@ -314,16 +314,16 @@ partial class Example
 
 		var fixedTest = Source("ColorId", "0", ColorField, declaration: "partial class Example : MonoBehaviour")
 			+ otherPart.Replace(ColorCall, "ColorId");
-		await VerifyCSharpFixAsync(test, fixedTest);
+		return VerifyCSharpFixAsync(test, fixedTest);
 	}
 
 	[Fact]
-	public async Task PropertyInitializersAreExcluded()
+	public Task PropertyInitializersAreExcluded()
 	{
 		const string properties =
 			"    int ColorId { get; } = Shader.PropertyToID(\"_Color\");\n" +
 			"    int OtherColorId { get; } = Shader.PropertyToID(\"_Color\");\n";
-		await VerifyCSharpDiagnosticAsync(Source("ColorId", "OtherColorId", properties));
+		return VerifyCSharpDiagnosticAsync(Source("ColorId", "OtherColorId", properties));
 	}
 
 	[Fact]

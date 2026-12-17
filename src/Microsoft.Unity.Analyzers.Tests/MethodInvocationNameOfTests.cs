@@ -141,7 +141,7 @@ class Camera : MonoBehaviour
 	}
 
 	[Fact]
-	public async Task TestCancelInvokeNoArgument()
+	public Task TestCancelInvokeNoArgument()
 	{
 		const string test = @"
 using UnityEngine;
@@ -154,7 +154,7 @@ class Camera : MonoBehaviour
     }
 }";
 
-		await VerifyCSharpDiagnosticAsync(test);
+		return VerifyCSharpDiagnosticAsync(test);
 	}
 
 	[Fact]
@@ -232,7 +232,7 @@ class Camera : MonoBehaviour
 	}
 
 	[Fact]
-	public async Task TestIsInvokingNoArgument()
+	public Task TestIsInvokingNoArgument()
 	{
 		const string test = @"
 using UnityEngine;
@@ -245,7 +245,7 @@ class Camera : MonoBehaviour
     }
 }";
 
-		await VerifyCSharpDiagnosticAsync(test);
+		return VerifyCSharpDiagnosticAsync(test);
 	}
 
 	[Fact]
@@ -324,7 +324,7 @@ class A : MonoBehaviour
 	}
 
 	[Fact]
-	public async Task TestInvokeNoMonoBehaviour()
+	public Task TestInvokeNoMonoBehaviour()
 	{
 		const string test = @"
 class Foo
@@ -343,7 +343,7 @@ class Foo
     }
 }";
 
-		await VerifyCSharpDiagnosticAsync(test);
+		return VerifyCSharpDiagnosticAsync(test);
 	}
 
 	[Fact]

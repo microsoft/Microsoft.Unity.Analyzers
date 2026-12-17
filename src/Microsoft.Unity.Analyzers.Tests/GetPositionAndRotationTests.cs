@@ -98,7 +98,7 @@ class Context
 	}
 
 	[Fact]
-	public async Task OutRefCompatibility()
+	public Task OutRefCompatibility()
 	{
 		const string test = @"
 using UnityEngine;
@@ -113,7 +113,7 @@ class Camera : MonoBehaviour
 }
 ";
 
-		await VerifyCSharpDiagnosticAsync(test);
+		return VerifyCSharpDiagnosticAsync(test);
 	}
 
 	[Fact]
@@ -187,7 +187,7 @@ class Camera : MonoBehaviour
 	}
 
 	[Fact]
-	public async Task ImplicitConversionExplicitVariableDeclaration()
+	public Task ImplicitConversionExplicitVariableDeclaration()
 	{
 		const string test = @"
 using UnityEngine;
@@ -210,11 +210,11 @@ class Camera : MonoBehaviour
 ";
 
 		// Implicit conversion incompatible with 'out'
-		await VerifyCSharpDiagnosticAsync(test);
+		return VerifyCSharpDiagnosticAsync(test);
 	}
 
 	[Fact]
-	public async Task ImplicitConversionAssignment()
+	public Task ImplicitConversionAssignment()
 	{
 		const string test = @"
 using UnityEngine;
@@ -240,7 +240,7 @@ class Camera : MonoBehaviour
 ";
 
 		// Implicit conversion incompatible with 'out'
-		await VerifyCSharpDiagnosticAsync(test);
+		return VerifyCSharpDiagnosticAsync(test);
 	}
 
 	[Fact]

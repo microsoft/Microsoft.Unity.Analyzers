@@ -11,7 +11,7 @@ namespace Microsoft.Unity.Analyzers.Tests;
 public class ReflectionTests : BaseDiagnosticVerifierTest<ReflectionAnalyzer>
 {
 	[Fact]
-	public async Task ReflectionInUpdateTest()
+	public Task ReflectionInUpdateTest()
 	{
 		const string test = @"
 using UnityEngine;
@@ -28,11 +28,11 @@ class Camera : MonoBehaviour
 			.WithLocation(8, 9)
 			.WithArguments("Update");
 
-		await VerifyCSharpDiagnosticAsync(test, diagnostic);
+		return VerifyCSharpDiagnosticAsync(test, diagnostic);
 	}
 
 	[Fact]
-	public async Task ReflectionInAwakeTest()
+	public Task ReflectionInAwakeTest()
 	{
 		const string test = @"
 using UnityEngine;
@@ -46,11 +46,11 @@ class Camera : MonoBehaviour
 }
 ";
 
-		await VerifyCSharpDiagnosticAsync(test);
+		return VerifyCSharpDiagnosticAsync(test);
 	}
 
 	[Fact]
-	public async Task ReflectionInNonMessageMethodTest()
+	public Task ReflectionInNonMessageMethodTest()
 	{
 		const string test = @"
 using UnityEngine;
@@ -64,11 +64,11 @@ class Camera : MonoBehaviour
 }
 ";
 
-		await VerifyCSharpDiagnosticAsync(test);
+		return VerifyCSharpDiagnosticAsync(test);
 	}
 
 	[Fact]
-	public async Task ReflectionInNonMessageTypeTest()
+	public Task ReflectionInNonMessageTypeTest()
 	{
 		const string test = @"
 class Bar 
@@ -80,11 +80,11 @@ class Bar
 }
 ";
 
-		await VerifyCSharpDiagnosticAsync(test);
+		return VerifyCSharpDiagnosticAsync(test);
 	}
 
 	[Fact]
-	public async Task AbstractUpdateTest()
+	public Task AbstractUpdateTest()
 	{
 		const string test = @"
 using UnityEngine;
@@ -95,6 +95,6 @@ abstract class Camera : MonoBehaviour
 }
 ";
 
-		await VerifyCSharpDiagnosticAsync(test);
+		return VerifyCSharpDiagnosticAsync(test);
 	}
 }

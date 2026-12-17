@@ -11,7 +11,7 @@ namespace Microsoft.Unity.Analyzers.Tests;
 public class AssetOperationInLoadAttributeMethodTests : BaseDiagnosticVerifierTest<AssetOperationInLoadAttributeMethodAnalyzer>
 {
 	[Fact]
-	public async Task TestValidMethodUsage()
+	public Task TestValidMethodUsage()
 	{
 		const string test = @"
 using UnityEditor;
@@ -25,11 +25,11 @@ class Loader : AssetPostprocessor
 }
 ";
 
-		await VerifyCSharpDiagnosticAsync(test);
+		return VerifyCSharpDiagnosticAsync(test);
 	}
 
 	[Fact]
-	public async Task TestValidStaticCtorUsage()
+	public Task TestValidStaticCtorUsage()
 	{
 		const string test = @"
 using UnityEditor;
@@ -42,11 +42,11 @@ class Loader
 }
 ";
 
-		await VerifyCSharpDiagnosticAsync(test);
+		return VerifyCSharpDiagnosticAsync(test);
 	}
 
 	[Fact]
-	public async Task TestMethodAttribute()
+	public Task TestMethodAttribute()
 	{
 		const string test = @"
 using UnityEditor;
@@ -63,11 +63,11 @@ class Loader
 		var diagnostic = ExpectDiagnostic()
 			.WithLocation(8, 9);
 
-		await VerifyCSharpDiagnosticAsync(test, diagnostic);
+		return VerifyCSharpDiagnosticAsync(test, diagnostic);
 	}
 
 	[Fact]
-	public async Task TestStaticCtorAttribute()
+	public Task TestStaticCtorAttribute()
 	{
 		const string test = @"
 using UnityEditor;
@@ -84,11 +84,11 @@ class Loader
 		var diagnostic = ExpectDiagnostic()
 			.WithLocation(8, 9);
 
-		await VerifyCSharpDiagnosticAsync(test, diagnostic);
+		return VerifyCSharpDiagnosticAsync(test, diagnostic);
 	}
 
 	[Fact]
-	public async Task TestIgnoreList()
+	public Task TestIgnoreList()
 	{
 		const string test = @"
 using UnityEditor;
@@ -103,7 +103,7 @@ class Loader
 }
 ";
 
-		await VerifyCSharpDiagnosticAsync(test);
+		return VerifyCSharpDiagnosticAsync(test);
 	}
 
 }

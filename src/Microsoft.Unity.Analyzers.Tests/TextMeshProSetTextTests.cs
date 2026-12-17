@@ -27,9 +27,9 @@ public class TextMeshProSetTextTests : BaseDiagnosticVerifierTest<TextMeshProSet
 	[InlineData("TMP_Text", "label.text = (builder.ToString());")]
 	[InlineData("TMP_Text", "label.SetText((builder.ToString()));")]
 	[InlineData("TMP_Text", "label.text = new StringBuilder().Append(\"Score\").ToString();")]
-	public async Task StringBuilder(string textType, string statement, int column = 9)
+	public Task StringBuilder(string textType, string statement, int column = 9)
 	{
-		await VerifyCSharpDiagnosticAsync(_context,
+		return VerifyCSharpDiagnosticAsync(_context,
 			CreateSource(statement, "StringBuilder builder", textType),
 			ExpectDiagnostic().WithLocation(9, column).WithArguments("SetText(StringBuilder)"));
 	}
@@ -42,9 +42,9 @@ public class TextMeshProSetTextTests : BaseDiagnosticVerifierTest<TextMeshProSet
 	[InlineData("label.SetText(new string(buffer, start, count));", "SetText(char[], int, int)")]
 	[InlineData("label.text = new string(value: buffer, startIndex: start, length: count);", "SetText(char[], int, int)")]
 	[InlineData("label.text = new string(length: count, value: buffer, startIndex: start);", "SetText(char[], int, int)")]
-	public async Task CharacterArray(string statement, string overload)
+	public Task CharacterArray(string statement, string overload)
 	{
-		await VerifyCSharpDiagnosticAsync(_context,
+		return VerifyCSharpDiagnosticAsync(_context,
 			CreateSource(statement, "char[] buffer, int start, int count"),
 			ExpectDiagnostic().WithLocation(9, 9).WithArguments(overload));
 	}
@@ -57,9 +57,9 @@ public class TextMeshProSetTextTests : BaseDiagnosticVerifierTest<TextMeshProSet
 	[InlineData("int")]
 	[InlineData("uint")]
 	[InlineData("float")]
-	public async Task NumericInterpolation(string type)
+	public Task NumericInterpolation(string type)
 	{
-		await VerifyCSharpDiagnosticAsync(_context,
+		return VerifyCSharpDiagnosticAsync(_context,
 			CreateSource("label.text = $\"Score: {value}\";", $"{type} value"),
 			ExpectDiagnostic().WithLocation(9, 9).WithArguments("SetText(string, float)"));
 	}
@@ -70,9 +70,9 @@ public class TextMeshProSetTextTests : BaseDiagnosticVerifierTest<TextMeshProSet
 	[InlineData("label.text = value.ToString();")]
 	[InlineData("label.SetText(value.ToString());")]
 	[InlineData("label.text = $@\"Score: {value}\";")]
-	public async Task NumericText(string statement)
+	public Task NumericText(string statement)
 	{
-		await VerifyCSharpDiagnosticAsync(_context,
+		return VerifyCSharpDiagnosticAsync(_context,
 			CreateSource(statement, "float value"),
 			ExpectDiagnostic().WithLocation(9, 9).WithArguments("SetText(string, float)"));
 	}
@@ -85,10 +85,10 @@ public class TextMeshProSetTextTests : BaseDiagnosticVerifierTest<TextMeshProSet
 	[InlineData(6)]
 	[InlineData(7)]
 	[InlineData(8)]
-	public async Task MultipleNumericArguments(int count)
+	public Task MultipleNumericArguments(int count)
 	{
 		var content = string.Join(" ", Enumerable.Repeat("{value}", count));
-		await VerifyCSharpDiagnosticAsync(_context,
+		return VerifyCSharpDiagnosticAsync(_context,
 			CreateSource($"label.text = $\"{content}\";", "float value"),
 			ExpectDiagnostic().WithLocation(9, 9).WithArguments("SetText(string, float, ...)"));
 	}
@@ -106,9 +106,9 @@ public class TextMeshProSetTextTests : BaseDiagnosticVerifierTest<TextMeshProSet
 	[InlineData("label.SetText(builder);")]
 	[InlineData("label.SetText(buffer);")]
 	[InlineData("label.SetText(buffer, 0, buffer.Length);")]
-	public async Task NoTemporaryStringOrNoSuitableOverload(string statement)
+	public Task NoTemporaryStringOrNoSuitableOverload(string statement)
 	{
-		await VerifyCSharpDiagnosticAsync(_context, CreateSource(statement, "string text, float value, StringBuilder builder, char[] buffer"));
+		return VerifyCSharpDiagnosticAsync(_context, CreateSource(statement, "string text, float value, StringBuilder builder, char[] buffer"));
 	}
 
 	[Theory]
@@ -121,9 +121,9 @@ public class TextMeshProSetTextTests : BaseDiagnosticVerifierTest<TextMeshProSet
 	[InlineData("label.text = new string((char[])null);")]
 	[InlineData("label.text = new string(value: (char[])null);")]
 	[InlineData("var copy = new TextMeshProUGUI { text = builder.ToString() };")]
-	public async Task UnsupportedBufferUsage(string statement)
+	public Task UnsupportedBufferUsage(string statement)
 	{
-		await VerifyCSharpDiagnosticAsync(_context, CreateSource(statement, "StringBuilder builder"));
+		return VerifyCSharpDiagnosticAsync(_context, CreateSource(statement, "StringBuilder builder"));
 	}
 
 	[Theory]
@@ -151,9 +151,9 @@ public class TextMeshProSetTextTests : BaseDiagnosticVerifierTest<TextMeshProSet
 	[InlineData("label.text = string.Format(\"{0:N2}\", value);")]
 	[InlineData("label.text = $\"{value} {value} {value} {value} {value} {value} {value} {value} {value}\";")]
 	[InlineData("label.SetText($\"{value}\", 1f);")]
-	public async Task UnsupportedFormatting(string statement)
+	public Task UnsupportedFormatting(string statement)
 	{
-		await VerifyCSharpDiagnosticAsync(_context, CreateSource(statement, "float value"));
+		return VerifyCSharpDiagnosticAsync(_context, CreateSource(statement, "float value"));
 	}
 
 	[Theory]
@@ -170,13 +170,13 @@ public class TextMeshProSetTextTests : BaseDiagnosticVerifierTest<TextMeshProSet
 	[InlineData("float.NaN")]
 	[InlineData("float.PositiveInfinity")]
 	[InlineData("float.NegativeInfinity")]
-	public async Task KnownNumericRangeOrPrecisionLoss(string value)
+	public Task KnownNumericRangeOrPrecisionLoss(string value)
 	{
-		await VerifyCSharpDiagnosticAsync(_context, CreateSource($"label.text = $\"Value: {{{value}}}\";", "float unused"));
+		return VerifyCSharpDiagnosticAsync(_context, CreateSource($"label.text = $\"Value: {{{value}}}\";", "float unused"));
 	}
 
 	[Fact]
-	public async Task DerivedTextType()
+	public Task DerivedTextType()
 	{
 		var source = CreateSource("label.text = builder.ToString();", "StringBuilder builder", "CustomText")
 			+ @"
@@ -184,14 +184,14 @@ class CustomText : TextMeshProUGUI
 {
 }
 ";
-		await VerifyCSharpDiagnosticAsync(_context, source, ExpectDiagnostic().WithLocation(9, 9).WithArguments("SetText(StringBuilder)"));
+		return VerifyCSharpDiagnosticAsync(_context, source, ExpectDiagnostic().WithLocation(9, 9).WithArguments("SetText(StringBuilder)"));
 	}
 
 	[Theory]
 	[InlineData("label.text = builder.ToString();", "public override string text { get; set; }")]
 	[InlineData("label.text = builder.ToString();", "public new string text { get; set; }")]
 	[InlineData("label.SetText(builder.ToString());", "public new void SetText(string sourceText, bool syncTextInputBox = true) { }")]
-	public async Task CustomTextMembers(string statement, string member)
+	public Task CustomTextMembers(string statement, string member)
 	{
 		var source = CreateSource(statement, "StringBuilder builder", "CustomText")
 			+ $@"
@@ -200,13 +200,13 @@ class CustomText : TextMeshProUGUI
     {member}
 }}
 ";
-		await VerifyCSharpDiagnosticAsync(_context, source);
+		return VerifyCSharpDiagnosticAsync(_context, source);
 	}
 
 	[Theory]
 	[InlineData("label.text = builder.ToString();")]
 	[InlineData("label.SetText(builder.ToString());")]
-	public async Task UnrelatedType(string statement)
+	public Task UnrelatedType(string statement)
 	{
 		var source = CreateSource(statement, "StringBuilder builder", "OtherText")
 			+ @"
@@ -216,11 +216,11 @@ class OtherText
     public void SetText(string value) { }
 }
 ";
-		await VerifyCSharpDiagnosticAsync(_context, source);
+		return VerifyCSharpDiagnosticAsync(_context, source);
 	}
 
 	[Fact]
-	public async Task AssignmentValueIsUsed()
+	public Task AssignmentValueIsUsed()
 	{
 		const string source = @"
 using System.Text;
@@ -234,11 +234,11 @@ class Example
     }
 }
 ";
-		await VerifyCSharpDiagnosticAsync(_context, source);
+		return VerifyCSharpDiagnosticAsync(_context, source);
 	}
 
 	[Fact]
-	public async Task ImplicitReceiver()
+	public Task ImplicitReceiver()
 	{
 		const string source = @"
 using System.Text;
@@ -253,15 +253,15 @@ class Example : TextMeshProUGUI
     }
 }
 ";
-		await VerifyCSharpDiagnosticAsync(_context, source,
+		return VerifyCSharpDiagnosticAsync(_context, source,
 			ExpectDiagnostic().WithLocation(9, 9).WithArguments("SetText(StringBuilder)"),
 			ExpectDiagnostic().WithLocation(10, 9).WithArguments("SetText(StringBuilder)"));
 	}
 
 	[Fact]
-	public async Task Trivia()
+	public Task Trivia()
 	{
-		await VerifyCSharpDiagnosticAsync(_context,
+		return VerifyCSharpDiagnosticAsync(_context,
 			CreateSource("label.text = /* source */ builder.ToString(); // display", "StringBuilder builder"),
 			ExpectDiagnostic().WithLocation(9, 9).WithArguments("SetText(StringBuilder)"));
 	}
