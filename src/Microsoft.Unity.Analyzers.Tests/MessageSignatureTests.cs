@@ -44,7 +44,7 @@ class Camera : MonoBehaviour
 	}
 
 	[Fact]
-	public async Task IgnoreStaticMessageSignature()
+	public Task IgnoreStaticMessageSignature()
 	{
 		const string test = @"
 using UnityEngine;
@@ -57,7 +57,7 @@ class Camera : MonoBehaviour
 }
 ";
 
-		await VerifyCSharpDiagnosticAsync(test);
+		return VerifyCSharpDiagnosticAsync(test);
 	}
 
 	[Fact]
@@ -96,7 +96,7 @@ class App : AssetPostprocessor
 	}
 
 	[Fact]
-	public async Task IgnoreInstanceMessageSignature()
+	public Task IgnoreInstanceMessageSignature()
 	{
 		const string test = @"
 using UnityEditor;
@@ -110,11 +110,11 @@ class App : AssetPostprocessor
 }
 ";
 
-		await VerifyCSharpDiagnosticAsync(test);
+		return VerifyCSharpDiagnosticAsync(test);
 	}
 
 	[Fact]
-	public async Task MessageSignatureUnityLogic()
+	public Task MessageSignatureUnityLogic()
 	{
 		// Unity allows to specify fewer parameters if you don't need them
 		const string test = @"
@@ -128,7 +128,7 @@ class Camera : MonoBehaviour
 }
 ";
 
-		await VerifyCSharpDiagnosticAsync(test);
+		return VerifyCSharpDiagnosticAsync(test);
 	}
 
 	[Fact]
@@ -234,7 +234,7 @@ class TestWindow : EditorWindow
 	}
 
 	[Fact]
-	public async Task MessageSignatureOverload()
+	public Task MessageSignatureOverload()
 	{
 		const string test = @"
 using UnityEditor;
@@ -247,11 +247,11 @@ class App : AssetPostprocessor
 }
 ";
 
-		await VerifyCSharpDiagnosticAsync(test);
+		return VerifyCSharpDiagnosticAsync(test);
 	}
 
 	[Fact]
-	public async Task MessageSignatureDidDomainReloadOverload()
+	public Task MessageSignatureDidDomainReloadOverload()
 	{
 		const string test = @"
 using UnityEditor;
@@ -264,11 +264,11 @@ class App : AssetPostprocessor
 }
 ";
 
-		await VerifyCSharpDiagnosticAsync(test);
+		return VerifyCSharpDiagnosticAsync(test);
 	}
 
 	[Fact]
-	public async Task AwaitableMessageSignature()
+	public Task AwaitableMessageSignature()
 	{
 		const string test = @"
 using UnityEngine;
@@ -282,7 +282,7 @@ class Camera : MonoBehaviour
 }
 ";
 
-		await VerifyCSharpDiagnosticAsync(test);
+		return VerifyCSharpDiagnosticAsync(test);
 	}
 
 	[Fact]
@@ -323,7 +323,7 @@ class Camera : MonoBehaviour
 
 
 	[Fact]
-	public async Task AwaitableOfMessageSignature()
+	public Task AwaitableOfMessageSignature()
 	{
 		const string test = @"
 using UnityEngine;
@@ -339,7 +339,7 @@ class App : AssetPostprocessor
 }
 ";
 
-		await VerifyCSharpDiagnosticAsync(test);
+		return VerifyCSharpDiagnosticAsync(test);
 	}
 
 	[Fact]

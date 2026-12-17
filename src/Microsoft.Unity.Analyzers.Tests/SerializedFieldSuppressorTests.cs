@@ -12,7 +12,7 @@ namespace Microsoft.Unity.Analyzers.Tests;
 public class SerializedFieldSuppressorTests : BaseSuppressorVerifierTest<SerializedFieldSuppressor>
 {
 	[Fact]
-	public async Task PrivateFieldWithAttributeNeverAssignedSuppressed()
+	public Task PrivateFieldWithAttributeNeverAssignedSuppressed()
 	{
 		const string test = @"
 using UnityEngine;
@@ -34,11 +34,11 @@ class Camera : MonoBehaviour
 		var suppressor = ExpectSuppressor(SerializedFieldSuppressor.NeverAssignedRule)
 			.WithLocation(7, 12);
 
-		await VerifyCSharpDiagnosticAsync(context, test, suppressor);
+		return VerifyCSharpDiagnosticAsync(context, test, suppressor);
 	}
 
 	[Fact]
-	public async Task PrivateFieldWithAttributeReadonlySuppressed()
+	public Task PrivateFieldWithAttributeReadonlySuppressed()
 	{
 		const string test = @"
 using UnityEngine;
@@ -59,11 +59,11 @@ class Camera : MonoBehaviour
 		var suppressor = ExpectSuppressor(SerializedFieldSuppressor.ReadonlyRule)
 			.WithLocation(7, 20);
 
-		await VerifyCSharpDiagnosticAsync(context, test, suppressor);
+		return VerifyCSharpDiagnosticAsync(context, test, suppressor);
 	}
 
 	[Fact]
-	public async Task PublicFieldInSerializableTypeNeverAssignedSuppressed()
+	public Task PublicFieldInSerializableTypeNeverAssignedSuppressed()
 	{
 		const string test = @"
 using UnityEngine;
@@ -77,11 +77,11 @@ class Camera : MonoBehaviour
 		var suppressor = ExpectSuppressor(SerializedFieldSuppressor.NeverAssignedRule)
 			.WithLocation(6, 19);
 
-		await VerifyCSharpDiagnosticAsync(test, suppressor);
+		return VerifyCSharpDiagnosticAsync(test, suppressor);
 	}
 
 	[Fact]
-	public async Task PublicFieldInStandardTypeNeverAssigned()
+	public Task PublicFieldInStandardTypeNeverAssigned()
 	{
 		const string test = @"
 class Test : System.Object
@@ -95,12 +95,12 @@ class Test : System.Object
 			.WithLocation(4, 19)
 			.WithMessage("Field 'Test.someField' is never assigned to, and will always have its default value null");
 
-		await VerifyCSharpDiagnosticAsync(test, diagnostic);
+		return VerifyCSharpDiagnosticAsync(test, diagnostic);
 	}
 
 
 	[Fact]
-	public async Task PrivateFieldWithAttributeUnusedSuppressed()
+	public Task PrivateFieldWithAttributeUnusedSuppressed()
 	{
 		const string test = @"
 using UnityEngine;
@@ -117,6 +117,6 @@ class Camera : MonoBehaviour
 		var suppressor = ExpectSuppressor(SerializedFieldSuppressor.UnusedRule)
 			.WithLocation(7, 12);
 
-		await VerifyCSharpDiagnosticAsync(context, test, suppressor);
+		return VerifyCSharpDiagnosticAsync(context, test, suppressor);
 	}
 }

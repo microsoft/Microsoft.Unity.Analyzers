@@ -243,7 +243,7 @@ class Camera : MonoBehaviour
 	}
 
 	[Fact]
-	public async Task ColorsInForEachLoop()
+	public Task ColorsInForEachLoop()
 	{
 		const string test = @"
 using UnityEngine;
@@ -264,11 +264,11 @@ class Camera : MonoBehaviour
 		// Note: foreach evaluates the collection expression only once at the start,
 		// so this is actually not inside the loop body that repeats.
 		// We should NOT report this case.
-		await VerifyCSharpDiagnosticAsync(test);
+		return VerifyCSharpDiagnosticAsync(test);
 	}
 
 	[Fact]
-	public async Task VerticesOutsideLoop()
+	public Task VerticesOutsideLoop()
 	{
 		const string test = @"
 using UnityEngine;
@@ -287,11 +287,11 @@ class Camera : MonoBehaviour
 }
 ";
 
-		await VerifyCSharpDiagnosticAsync(test);
+		return VerifyCSharpDiagnosticAsync(test);
 	}
 
 	[Fact]
-	public async Task MultiplePropertiesInLoop()
+	public Task MultiplePropertiesInLoop()
 	{
 		const string test = @"
 using UnityEngine;
@@ -317,7 +317,7 @@ class Camera : MonoBehaviour
 			.WithLocation(11, 33)
 			.WithArguments("normals");
 
-		await VerifyCSharpDiagnosticAsync(test, diagnostic1, diagnostic2);
+		return VerifyCSharpDiagnosticAsync(test, diagnostic1, diagnostic2);
 	}
 
 	[Fact]
@@ -507,7 +507,7 @@ class Camera : MonoBehaviour
 	}
 
 	[Fact]
-	public async Task VertexCountNotReported()
+	public Task VertexCountNotReported()
 	{
 		const string test = @"
 using UnityEngine;
@@ -526,7 +526,7 @@ class Camera : MonoBehaviour
 ";
 
 		// vertexCount is not an allocating property
-		await VerifyCSharpDiagnosticAsync(test);
+		return VerifyCSharpDiagnosticAsync(test);
 	}
 
 	[Fact]
@@ -577,7 +577,7 @@ class Camera : MonoBehaviour
 	}
 
 	[Fact]
-	public async Task LocalFunctionDoesNotCrossLoopBoundary()
+	public Task LocalFunctionDoesNotCrossLoopBoundary()
 	{
 		const string test = @"
 using UnityEngine;
@@ -602,11 +602,11 @@ class Camera : MonoBehaviour
 ";
 
 		// The local function is not considered inside the loop
-		await VerifyCSharpDiagnosticAsync(test);
+		return VerifyCSharpDiagnosticAsync(test);
 	}
 
 	[Fact]
-	public async Task LambdaDoesNotCrossLoopBoundary()
+	public Task LambdaDoesNotCrossLoopBoundary()
 	{
 		const string test = @"
 using UnityEngine;
@@ -629,7 +629,7 @@ class Camera : MonoBehaviour
 ";
 
 		// The lambda is not considered inside the loop
-		await VerifyCSharpDiagnosticAsync(test);
+		return VerifyCSharpDiagnosticAsync(test);
 	}
 
 	[Fact]
@@ -682,7 +682,7 @@ class Camera : MonoBehaviour
 	}
 
 	[Fact]
-	public async Task SetterInLoop()
+	public Task SetterInLoop()
 	{
 		const string test = @"
 using UnityEngine;
@@ -704,11 +704,11 @@ class Camera : MonoBehaviour
 ";
 
 		// Setters are not allocating
-		await VerifyCSharpDiagnosticAsync(test);
+		return VerifyCSharpDiagnosticAsync(test);
 	}
 
 	[Fact]
-	public async Task SetterWithDeconstructionInLoop()
+	public Task SetterWithDeconstructionInLoop()
 	{
 		const string test = @"
 using UnityEngine;
@@ -728,11 +728,11 @@ class Camera : MonoBehaviour
 }
 ";
 
-		await VerifyCSharpDiagnosticAsync(test);
+		return VerifyCSharpDiagnosticAsync(test);
 	}
 
 	[Fact]
-	public async Task SetterBeforeGetterInLoop()
+	public Task SetterBeforeGetterInLoop()
 	{
 		const string test = @"
 using UnityEngine;
@@ -756,7 +756,7 @@ class Camera : MonoBehaviour
 			.WithLocation(13, 21)
 			.WithArguments("vertices");
 
-		await VerifyCSharpDiagnosticAsync(test, diagnostic);
+		return VerifyCSharpDiagnosticAsync(test, diagnostic);
 	}
 
 	[Fact]
@@ -809,7 +809,7 @@ class Camera : MonoBehaviour
 	}
 
 	[Fact]
-	public async Task ReceiverDeclaredInLoop()
+	public Task ReceiverDeclaredInLoop()
 	{
 		const string test = @"
 using UnityEngine;
@@ -829,11 +829,11 @@ class Camera : MonoBehaviour
 ";
 
 		// A different mesh is used on each iteration, so it cannot be cached before the loop
-		await VerifyCSharpDiagnosticAsync(test);
+		return VerifyCSharpDiagnosticAsync(test);
 	}
 
 	[Fact]
-	public async Task ReceiverAssignedInLoop()
+	public Task ReceiverAssignedInLoop()
 	{
 		const string test = @"
 using UnityEngine;
@@ -853,7 +853,7 @@ class Camera : MonoBehaviour
 }
 ";
 
-		await VerifyCSharpDiagnosticAsync(test);
+		return VerifyCSharpDiagnosticAsync(test);
 	}
 
 	[Fact]

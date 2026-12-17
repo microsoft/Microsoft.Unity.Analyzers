@@ -26,7 +26,7 @@ public abstract class VectorMathTests<T> : BaseCodeFixVerifierTest<VectorMathAna
 	private static readonly string _typeName = typeof(T).Name;
 
 	[Fact]
-	public async Task AlreadySorted()
+	public Task AlreadySorted()
 	{
 		string test = $@"
 using UnityEngine;
@@ -44,7 +44,7 @@ class Camera : MonoBehaviour
 }}
 ";
 
-		await VerifyCSharpDiagnosticAsync(_context, test);
+		return VerifyCSharpDiagnosticAsync(_context, test);
 	}
 
 	[Fact]
@@ -257,7 +257,7 @@ class Camera : MonoBehaviour
 	}
 
 	[Fact]
-	public async Task OnlyMultiplyExpression()
+	public Task OnlyMultiplyExpression()
 	{
 		string test = $@"
 using UnityEngine;
@@ -273,7 +273,7 @@ class Camera : MonoBehaviour
 }}
 ";
 
-		await VerifyCSharpDiagnosticAsync(_context, test);
+		return VerifyCSharpDiagnosticAsync(_context, test);
 	}
 
 	[Fact]

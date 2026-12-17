@@ -89,7 +89,7 @@ class Test
 	}
 
 	[Fact]
-	public async Task ElifDirectiveTypo()
+	public Task ElifDirectiveTypo()
 	{
 		const string test = @"
 class Test
@@ -112,7 +112,7 @@ class Test
 		var context = AnalyzerVerificationContext.Default
 			.WithPreprocessorSymbols("UNITY_EDITOR", "UNITY_STANDALONE_OSX");
 
-		await VerifyCSharpDiagnosticAsync(context, test, diagnostic);
+		return VerifyCSharpDiagnosticAsync(context, test, diagnostic);
 	}
 
 	[Theory]
@@ -154,12 +154,12 @@ class Test
 	[InlineData("FFEATURE_RELEASEE")]
 	[InlineData("FEATURE_RELEASXX")]
 	[InlineData("FETAURE_RELEAS")]
-	public async Task MultipleEdits(string symbol)
+	public Task MultipleEdits(string symbol)
 	{
 		var context = AnalyzerVerificationContext.Default
 			.WithPreprocessorSymbols("FEATURE_RELEASE");
 
-		await VerifyCSharpDiagnosticAsync(context, Source(symbol));
+		return VerifyCSharpDiagnosticAsync(context, Source(symbol));
 	}
 
 	[Theory]
@@ -176,12 +176,12 @@ class Test
 	[InlineData("FEATURE_V2_X3", "FEATURE_V2_X4")]
 	[InlineData("FEATURE_V2_X3", "FEATURE_V2_X")]
 	[InlineData("FEATURE_V2_X", "FEATURE_V2_X3")]
-	public async Task DifferentNumericComponents(string symbol, string definedSymbol)
+	public Task DifferentNumericComponents(string symbol, string definedSymbol)
 	{
 		var context = AnalyzerVerificationContext.Default
 			.WithPreprocessorSymbols(definedSymbol);
 
-		await VerifyCSharpDiagnosticAsync(context, Source(symbol));
+		return VerifyCSharpDiagnosticAsync(context, Source(symbol));
 	}
 
 	[Theory]
@@ -193,13 +193,13 @@ class Test
 	[InlineData("UNITY_6000_4_OR_NEWER")]
 	[InlineData("UNITY_6000_5_OR_NEWER")]
 	[InlineData("UNITY_9999_9_OR_NEWER")]
-	public async Task InactiveUnityVersionSymbol(string symbol)
+	public Task InactiveUnityVersionSymbol(string symbol)
 	{
 		var context = AnalyzerVerificationContext.Default
 			.WithPreprocessorSymbols("UNITY_6000", "UNITY_6000_3", "UNITY_6000_3_9",
 				"UNITY_6000_0_OR_NEWER", "UNITY_6000_1_OR_NEWER", "UNITY_6000_2_OR_NEWER", "UNITY_6000_3_OR_NEWER");
 
-		await VerifyCSharpDiagnosticAsync(context, Source(symbol));
+		return VerifyCSharpDiagnosticAsync(context, Source(symbol));
 	}
 
 	[Theory]
@@ -207,28 +207,28 @@ class Test
 	[InlineData("UNITY_6000_4")]
 	[InlineData("UNITY_6000_4_1")]
 	[InlineData("UNITY_6000_4_OR_NEWER")]
-	public async Task UnityVersionSymbolResemblingCustomSymbol(string symbol)
+	public Task UnityVersionSymbolResemblingCustomSymbol(string symbol)
 	{
 		var context = AnalyzerVerificationContext.Default
 			.WithPreprocessorSymbols(symbol + "_");
 
-		await VerifyCSharpDiagnosticAsync(context, Source(symbol));
+		return VerifyCSharpDiagnosticAsync(context, Source(symbol));
 	}
 
 	[Theory]
 	[InlineData("UNITY_PS4 || UNITY_PS5")]
 	[InlineData("UNITY_STANDALONE_OSX || UNITY_STANDALONE_LINUX")]
 	[InlineData("UNITY_EDITOR || UNITY_STANDALONE || UNITY_PS4 || UNITY_PS5 || UNITY_WSA || UNITY_ANDROID || UNITY_IOS || UNITY_TVOS || UNITY_VISIONOS")]
-	public async Task InactivePlatformSymbols(string condition)
+	public Task InactivePlatformSymbols(string condition)
 	{
 		var context = AnalyzerVerificationContext.Default
 			.WithPreprocessorSymbols("UNITY_EDITOR", "UNITY_EDITOR_WIN", "UNITY_STANDALONE", "UNITY_STANDALONE_WIN", "UNITY_64");
 
-		await VerifyCSharpDiagnosticAsync(context, Source(condition));
+		return VerifyCSharpDiagnosticAsync(context, Source(condition));
 	}
 
 	[Fact]
-	public async Task InactiveVersionSymbolsInElif()
+	public Task InactiveVersionSymbolsInElif()
 	{
 		const string test = @"
 class Test
@@ -247,7 +247,7 @@ class Test
 		var context = AnalyzerVerificationContext.Default
 			.WithPreprocessorSymbols("UNITY_STANDALONE", "UNITY_STANDALONE_WIN", "UNITY_64", "UNITY_6000_3_OR_NEWER");
 
-		await VerifyCSharpDiagnosticAsync(context, test);
+		return VerifyCSharpDiagnosticAsync(context, test);
 	}
 
 	[Theory]
@@ -268,7 +268,7 @@ class Test
 	}
 
 	[Fact]
-	public async Task DuplicateDefinedSymbolsAreNotAmbiguous()
+	public Task DuplicateDefinedSymbolsAreNotAmbiguous()
 	{
 		var context = AnalyzerVerificationContext.Default
 			.WithPreprocessorSymbols("FEATURE_RELEASE", "FEATURE_RELEASE");
@@ -277,29 +277,29 @@ class Test
 			.WithLocation(6, 5)
 			.WithArguments("FEATURE_RELEAS", "FEATURE_RELEASE");
 
-		await VerifyCSharpDiagnosticAsync(context, Source("FEATURE_RELEAS"), diagnostic);
+		return VerifyCSharpDiagnosticAsync(context, Source("FEATURE_RELEAS"), diagnostic);
 	}
 
 	[Fact]
-	public async Task TypoForInactivePlatform()
+	public Task TypoForInactivePlatform()
 	{
 		var context = AnalyzerVerificationContext.Default
 			.WithPreprocessorSymbols("UNITY_EDITOR", "UNITY_EDITOR_WIN", "UNITY_STANDALONE", "UNITY_STANDALONE_WIN", "UNITY_64");
 
-		await VerifyCSharpDiagnosticAsync(context, Source("UNITTY_STANDALONE_OSX"));
+		return VerifyCSharpDiagnosticAsync(context, Source("UNITTY_STANDALONE_OSX"));
 	}
 
 	[Fact]
-	public async Task ShortSymbol()
+	public Task ShortSymbol()
 	{
 		var context = AnalyzerVerificationContext.Default
 			.WithPreprocessorSymbols("ABC");
 
-		await VerifyCSharpDiagnosticAsync(context, Source("AB"));
+		return VerifyCSharpDiagnosticAsync(context, Source("AB"));
 	}
 
 	[Fact]
-	public async Task DefinedProjectSymbol()
+	public Task DefinedProjectSymbol()
 	{
 		const string test = @"
 class Test
@@ -316,11 +316,11 @@ class Test
 		var context = AnalyzerVerificationContext.Default
 			.WithPreprocessorSymbols("FEATURE_RELEASE");
 
-		await VerifyCSharpDiagnosticAsync(context, test);
+		return VerifyCSharpDiagnosticAsync(context, test);
 	}
 
 	[Fact]
-	public async Task DistantUndefinedSymbol()
+	public Task DistantUndefinedSymbol()
 	{
 		const string test = @"
 class Test
@@ -337,11 +337,11 @@ class Test
 		var context = AnalyzerVerificationContext.Default
 			.WithPreprocessorSymbols("FEATURE_RELEASE");
 
-		await VerifyCSharpDiagnosticAsync(context, test);
+		return VerifyCSharpDiagnosticAsync(context, test);
 	}
 
 	[Fact]
-	public async Task LocallyDefinedSymbol()
+	public Task LocallyDefinedSymbol()
 	{
 		const string test = @"
 #define UNITTY_STANDALONE_OSX
@@ -360,7 +360,7 @@ class Test
 		var context = AnalyzerVerificationContext.Default
 			.WithPreprocessorSymbols("UNITY_STANDALONE_OSX");
 
-		await VerifyCSharpDiagnosticAsync(context, test);
+		return VerifyCSharpDiagnosticAsync(context, test);
 	}
 
 	private static string Source(string condition)

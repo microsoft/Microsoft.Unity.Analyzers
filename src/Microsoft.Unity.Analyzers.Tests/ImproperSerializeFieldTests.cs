@@ -11,7 +11,7 @@ namespace Microsoft.Unity.Analyzers.Tests;
 public class ImproperSerializeFieldTests : BaseCodeFixVerifierTest<ImproperSerializeFieldAnalyzer, ImproperSerializeFieldCodeFix>
 {
 	[Fact]
-	public async Task ValidSerializeFieldTest()
+	public Task ValidSerializeFieldTest()
 	{
 		const string test = @"
 using UnityEngine;
@@ -23,7 +23,7 @@ class Camera : MonoBehaviour
 }
 ";
 
-		await VerifyCSharpDiagnosticAsync(test);
+		return VerifyCSharpDiagnosticAsync(test);
 	}
 
 	[Fact]
@@ -58,7 +58,7 @@ class Camera : MonoBehaviour
 	}
 
 	[Fact]
-	public async Task ValidSerializeFieldPublicDictionaryTest()
+	public Task ValidSerializeFieldPublicDictionaryTest()
 	{
 		const string test = @"
 using System.Collections.Generic;
@@ -71,7 +71,7 @@ class Camera : MonoBehaviour
 }
 ";
 
-		await VerifyCSharpDiagnosticAsync(test);
+		return VerifyCSharpDiagnosticAsync(test);
 	}
 
 	[Fact]
@@ -241,7 +241,7 @@ class Camera : MonoBehaviour
 	}
 
 	[Fact]
-	public async Task ValidSerializeMultipleFieldsTest()
+	public Task ValidSerializeMultipleFieldsTest()
 	{
 		const string test = @"
 using UnityEngine;
@@ -258,7 +258,7 @@ class Camera : MonoBehaviour
 }
 ";
 
-		await VerifyCSharpDiagnosticAsync(test);
+		return VerifyCSharpDiagnosticAsync(test);
 	}
 
 	[Fact]
@@ -293,7 +293,7 @@ class Camera : MonoBehaviour
 	}
 
 	[Fact]
-	public async Task ValidSerializeFieldMultipleAttributesTest()
+	public Task ValidSerializeFieldMultipleAttributesTest()
 	{
 		const string test = @"
 using UnityEngine;
@@ -307,7 +307,7 @@ class Camera : MonoBehaviour
 }
 ";
 
-		await VerifyCSharpDiagnosticAsync(test);
+		return VerifyCSharpDiagnosticAsync(test);
 	}
 
 	[Fact]
@@ -347,7 +347,7 @@ class Camera : MonoBehaviour
 	}
 
 	[Fact]
-	public async Task ValidSerializeFieldMultipleAttributeInlineTest()
+	public Task ValidSerializeFieldMultipleAttributeInlineTest()
 	{
 		const string test = @"
 using UnityEngine;
@@ -360,7 +360,7 @@ class Camera : MonoBehaviour
 }
 ";
 
-		await VerifyCSharpDiagnosticAsync(test);
+		return VerifyCSharpDiagnosticAsync(test);
 	}
 
 	[Fact]

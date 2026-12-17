@@ -14,7 +14,7 @@ public class SerializedFieldCodeQualitySuppressorTests : BaseSuppressorVerifierT
 	protected override SuppressorVerifierAnalyzers SuppressorVerifierAnalyzers => SuppressorVerifierAnalyzers.CodeQuality;
 
 	[Fact]
-	public async Task PrivateFieldWithAttributeUnusedSuppressed()
+	public Task PrivateFieldWithAttributeUnusedSuppressed()
 	{
 		const string test = @"
 using UnityEngine;
@@ -29,6 +29,6 @@ class Camera : MonoBehaviour
 		var suppressor = ExpectSuppressor(SerializedFieldSuppressor.UnusedCodeQualityRule)
 			.WithLocation(7, 12);
 
-		await VerifyCSharpDiagnosticAsync(test, suppressor);
+		return VerifyCSharpDiagnosticAsync(test, suppressor);
 	}
 }

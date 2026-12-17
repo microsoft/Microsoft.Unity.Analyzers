@@ -11,7 +11,7 @@ namespace Microsoft.Unity.Analyzers.Tests;
 public class GameObjectIsStaticTests : BaseDiagnosticVerifierTest<GameObjectIsStaticAnalyzer>
 {
 	[Fact]
-	public async Task IsStaticInUpdateMethod()
+	public Task IsStaticInUpdateMethod()
 	{
 		const string test = @"
 using UnityEngine;
@@ -31,11 +31,11 @@ class TestScript : MonoBehaviour
 		var diagnostic = ExpectDiagnostic()
 			.WithLocation(9, 16);
 
-		await VerifyCSharpDiagnosticAsync(test, diagnostic);
+		return VerifyCSharpDiagnosticAsync(test, diagnostic);
 	}
 
 	[Fact]
-	public async Task IsStaticInOnValidateMethod_NoDiagnostic()
+	public Task IsStaticInOnValidateMethod_NoDiagnostic()
 	{
 		const string test = @"
 using UnityEngine;
@@ -52,11 +52,11 @@ class TestScript : MonoBehaviour
     }
 }
 ";
-		await VerifyCSharpDiagnosticAsync(test);
+		return VerifyCSharpDiagnosticAsync(test);
 	}
 
 	[Fact]
-	public async Task IsStaticInsideUnityEditorDirective_NoDiagnostic()
+	public Task IsStaticInsideUnityEditorDirective_NoDiagnostic()
 	{
 		const string test = @"
 using UnityEngine;
@@ -75,11 +75,11 @@ class TestScript : MonoBehaviour
     }
 }
 ";
-		await VerifyCSharpDiagnosticAsync(test);
+		return VerifyCSharpDiagnosticAsync(test);
 	}
 
 	[Fact]
-	public async Task IsStaticOutsideUnityEditorDirective()
+	public Task IsStaticOutsideUnityEditorDirective()
 	{
 		const string test = @"
 using UnityEngine;
@@ -102,11 +102,11 @@ class TestScript : MonoBehaviour
 		var diagnostic = ExpectDiagnostic()
 			.WithLocation(12, 16);
 
-		await VerifyCSharpDiagnosticAsync(test, diagnostic);
+		return VerifyCSharpDiagnosticAsync(test, diagnostic);
 	}
 
 	[Fact]
-	public async Task IsStaticInNonUnityClass()
+	public Task IsStaticInNonUnityClass()
 	{
 		const string test = @"
 using UnityEngine;
@@ -126,11 +126,11 @@ class TestScript
 		var diagnostic = ExpectDiagnostic()
 			.WithLocation(9, 16);
 
-		await VerifyCSharpDiagnosticAsync(test, diagnostic);
+		return VerifyCSharpDiagnosticAsync(test, diagnostic);
 	}
 
 	[Fact]
-	public async Task IsStaticInScriptableObjectOnValidate_NoDiagnostic()
+	public Task IsStaticInScriptableObjectOnValidate_NoDiagnostic()
 	{
 		const string test = @"
 using UnityEngine;
@@ -146,11 +146,11 @@ class TestScriptableObject : ScriptableObject
     }
 }
 ";
-		await VerifyCSharpDiagnosticAsync(test);
+		return VerifyCSharpDiagnosticAsync(test);
 	}
 
 	[Fact]
-	public async Task IsStaticWithNestedUnityEditorDirective_NoDiagnostic()
+	public Task IsStaticWithNestedUnityEditorDirective_NoDiagnostic()
 	{
 		const string test = @"
 using UnityEngine;
@@ -170,11 +170,11 @@ class TestScript : MonoBehaviour
     }
 }
 ";
-		await VerifyCSharpDiagnosticAsync(test);
+		return VerifyCSharpDiagnosticAsync(test);
 	}
 
 	[Fact]
-	public async Task IsStaticWithComplexDirective_NoDiagnostic()
+	public Task IsStaticWithComplexDirective_NoDiagnostic()
 	{
 		const string test = @"
 using UnityEngine;
@@ -192,11 +192,11 @@ class TestScript : MonoBehaviour
     }
 }
 ";
-		await VerifyCSharpDiagnosticAsync(test);
+		return VerifyCSharpDiagnosticAsync(test);
 	}
 
 	[Fact]
-	public async Task IsStaticInsideNegatedUnityEditorDirective()
+	public Task IsStaticInsideNegatedUnityEditorDirective()
 	{
 		const string test = @"
 using UnityEngine;
@@ -219,6 +219,6 @@ class TestScript : MonoBehaviour
 		var diagnostic = ExpectDiagnostic()
 			.WithLocation(10, 16);
 
-		await VerifyCSharpDiagnosticAsync(test, diagnostic);
+		return VerifyCSharpDiagnosticAsync(test, diagnostic);
 	}
 }

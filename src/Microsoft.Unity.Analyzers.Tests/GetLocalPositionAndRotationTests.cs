@@ -96,7 +96,7 @@ class Context
 	}
 
 	[Fact]
-	public async Task NoTypeMismatch()
+	public Task NoTypeMismatch()
 	{
 		const string test = @"
 using UnityEngine;
@@ -113,7 +113,7 @@ class Camera : MonoBehaviour
 }
 ";
 
-		await VerifyCSharpDiagnosticAsync(test);
+		return VerifyCSharpDiagnosticAsync(test);
 	}
 
 	[Fact]

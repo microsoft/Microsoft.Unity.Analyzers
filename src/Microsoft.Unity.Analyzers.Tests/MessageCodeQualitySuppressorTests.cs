@@ -14,7 +14,7 @@ public class MessageCodeQualitySuppressorTests : BaseSuppressorVerifierTest<Mess
 	protected override SuppressorVerifierAnalyzers SuppressorVerifierAnalyzers => SuppressorVerifierAnalyzers.CodeQuality;
 
 	[Fact]
-	public async Task StaticMethodSuppressed()
+	public Task StaticMethodSuppressed()
 	{
 		const string test = @"
 using UnityEngine;
@@ -30,11 +30,11 @@ public class TestScript : MonoBehaviour
 		var suppressor = ExpectSuppressor(MessageSuppressor.MethodCodeQualityRule)
 			.WithLocation(6, 18);
 
-		await VerifyCSharpDiagnosticAsync(test, suppressor);
+		return VerifyCSharpDiagnosticAsync(test, suppressor);
 	}
 
 	[Fact]
-	public async Task UnusedParameterSuppressed()
+	public Task UnusedParameterSuppressed()
 	{
 		const string test = @"
 using UnityEngine;
@@ -57,6 +57,6 @@ public class TestScript : MonoBehaviour
 			.Default
 			.WithAnalyzerFilter(MessageSuppressor.MethodCodeQualityRule.SuppressedDiagnosticId);
 
-		await VerifyCSharpDiagnosticAsync(context, test /*, suppressor*/);
+		return VerifyCSharpDiagnosticAsync(context, test /*, suppressor*/);
 	}
 }

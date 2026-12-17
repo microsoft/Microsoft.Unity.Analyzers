@@ -165,7 +165,7 @@ class Camera : MonoBehaviour
 	}
 
 	[Fact]
-	public async Task CreateMonoBehaviourInstanceFromNonComponent()
+	public Task CreateMonoBehaviourInstanceFromNonComponent()
 	{
 		const string test = @"
 using UnityEngine;
@@ -183,7 +183,7 @@ class Program
 			.WithLocation(9, 19)
 			.WithArguments("Foo");
 
-		await VerifyCSharpDiagnosticAsync(test, diagnostic);
+		return VerifyCSharpDiagnosticAsync(test, diagnostic);
 	}
 
 	[Fact]

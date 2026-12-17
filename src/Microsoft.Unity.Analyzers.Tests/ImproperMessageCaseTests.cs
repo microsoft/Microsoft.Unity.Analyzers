@@ -11,7 +11,7 @@ namespace Microsoft.Unity.Analyzers.Tests;
 public class ImproperMessageCaseTests : BaseCodeFixVerifierTest<ImproperMessageCaseAnalyzer, ImproperMessageCaseCodeFix>
 {
 	[Fact]
-	public async Task ProperlyCasedUpdate()
+	public Task ProperlyCasedUpdate()
 	{
 		const string test = @"
 using UnityEngine;
@@ -24,7 +24,7 @@ class Camera : MonoBehaviour
 }
 ";
 
-		await VerifyCSharpDiagnosticAsync(test);
+		return VerifyCSharpDiagnosticAsync(test);
 	}
 
 	[Fact]
@@ -98,7 +98,7 @@ class Camera : MonoBehaviour
 	}
 
 	[Fact]
-	public async Task ImproperlyCasedStaticUpdateIgnored()
+	public Task ImproperlyCasedStaticUpdateIgnored()
 	{
 		const string test = @"
 using UnityEngine;
@@ -111,7 +111,7 @@ class Camera : MonoBehaviour
 }
 ";
 
-		await VerifyCSharpDiagnosticAsync(test);
+		return VerifyCSharpDiagnosticAsync(test);
 	}
 
 	[Fact]
@@ -192,7 +192,7 @@ class App : AssetPostprocessor
 
 
 	[Fact]
-	public async Task ProperlyCasedOnPostprocessAllAssets()
+	public Task ProperlyCasedOnPostprocessAllAssets()
 	{
 		const string test = @"
 using UnityEditor;
@@ -205,11 +205,11 @@ class App : AssetPostprocessor
 }
 ";
 
-		await VerifyCSharpDiagnosticAsync(test);
+		return VerifyCSharpDiagnosticAsync(test);
 	}
 
 	[Fact]
-	public async Task ProperlyCasedOnPostprocessAllAssetsOverload()
+	public Task ProperlyCasedOnPostprocessAllAssetsOverload()
 	{
 		const string test = @"
 using UnityEditor;
@@ -222,7 +222,7 @@ class App : AssetPostprocessor
 }
 ";
 
-		await VerifyCSharpDiagnosticAsync(test);
+		return VerifyCSharpDiagnosticAsync(test);
 	}
 
 	[Fact]

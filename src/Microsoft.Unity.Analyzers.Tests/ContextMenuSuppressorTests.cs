@@ -11,7 +11,7 @@ namespace Microsoft.Unity.Analyzers.Tests;
 public class ContextMenuSuppressorTests : BaseSuppressorVerifierTest<ContextMenuSuppressor>
 {
 	[Fact]
-	public async Task ContextMenuSuppressed()
+	public Task ContextMenuSuppressed()
 	{
 		const string test = @"
 using UnityEngine;
@@ -27,11 +27,11 @@ class Menu : MonoBehaviour
 		var suppressor = ExpectSuppressor(ContextMenuSuppressor.ContextMenuRule)
 			.WithLocation(7, 18);
 
-		await VerifyCSharpDiagnosticAsync(test, suppressor);
+		return VerifyCSharpDiagnosticAsync(test, suppressor);
 	}
 
 	[Fact]
-	public async Task MenuItemSuppressed()
+	public Task MenuItemSuppressed()
 	{
 		const string test = @"
 using UnityEditor;
@@ -48,11 +48,11 @@ class Menu : MonoBehaviour
 		var suppressor = ExpectSuppressor(ContextMenuSuppressor.ContextMenuRule)
 			.WithLocation(8, 25);
 
-		await VerifyCSharpDiagnosticAsync(test, suppressor);
+		return VerifyCSharpDiagnosticAsync(test, suppressor);
 	}
 
 	[Fact]
-	public async Task ContextMenuItemReadonlySuppressed()
+	public Task ContextMenuItemReadonlySuppressed()
 	{
 		const string test = @"
 using UnityEngine;
@@ -71,11 +71,11 @@ class Menu : MonoBehaviour
 		var suppressor = ExpectSuppressor(ContextMenuSuppressor.ContextMenuItemReadonlyRule)
 			.WithLocation(7, 20);
 
-		await VerifyCSharpDiagnosticAsync(test, suppressor);
+		return VerifyCSharpDiagnosticAsync(test, suppressor);
 	}
 
 	[Fact]
-	public async Task ContextMenuItemUnusedSuppressed()
+	public Task ContextMenuItemUnusedSuppressed()
 	{
 		const string test = @"
 using UnityEngine;
@@ -92,11 +92,11 @@ class Menu : MonoBehaviour
 		var suppressor = ExpectSuppressor(ContextMenuSuppressor.ContextMenuItemUnusedRule)
 			.WithLocation(7, 12);
 
-		await VerifyCSharpDiagnosticAsync(context, test, suppressor);
+		return VerifyCSharpDiagnosticAsync(context, test, suppressor);
 	}
 
 	[Fact]
-	public async Task ContextMenuItemReferenceUnusedSuppressed()
+	public Task ContextMenuItemReferenceUnusedSuppressed()
 	{
 		const string test = @"
 using UnityEngine;
@@ -115,11 +115,11 @@ class Menu : MonoBehaviour
 		var suppressor = ExpectSuppressor(ContextMenuSuppressor.ContextMenuRule)
 			.WithLocation(9, 18);
 
-		await VerifyCSharpDiagnosticAsync(test, suppressor);
+		return VerifyCSharpDiagnosticAsync(test, suppressor);
 	}
 
 	[Fact]
-	public async Task OutsideMonoBehaviourMenuItemSuppressed()
+	public Task OutsideMonoBehaviourMenuItemSuppressed()
 	{
 		const string test = @"
 using UnityEditor;
@@ -136,6 +136,6 @@ static class TestCode
 		var suppressor = ExpectSuppressor(ContextMenuSuppressor.ContextMenuRule)
 			.WithLocation(7, 17);
 
-		await VerifyCSharpDiagnosticAsync(test, suppressor);
+		return VerifyCSharpDiagnosticAsync(test, suppressor);
 	}
 }

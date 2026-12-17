@@ -11,7 +11,7 @@ namespace Microsoft.Unity.Analyzers.Tests;
 public class SetPixelsTests : BaseDiagnosticVerifierTest<SetPixelsMethodUsageAnalyzer>
 {
 	[Fact]
-	public async Task Texture2DTest()
+	public Task Texture2DTest()
 	{
 		const string test = @"
 using UnityEngine;
@@ -29,11 +29,11 @@ class Camera : MonoBehaviour
 			.WithLocation(8, 14)
 			.WithArguments("SetPixels");
 
-		await VerifyCSharpDiagnosticAsync(test, diagnostic);
+		return VerifyCSharpDiagnosticAsync(test, diagnostic);
 	}
 
 	[Fact]
-	public async Task Texture3DTest()
+	public Task Texture3DTest()
 	{
 		const string test = @"
 using UnityEngine;
@@ -51,11 +51,11 @@ class Camera : MonoBehaviour
 			.WithLocation(8, 14)
 			.WithArguments("SetPixels");
 
-		await VerifyCSharpDiagnosticAsync(test, diagnostic);
+		return VerifyCSharpDiagnosticAsync(test, diagnostic);
 	}
 
 	[Fact]
-	public async Task CubemapArrayTest()
+	public Task CubemapArrayTest()
 	{
 		const string test = @"
 using UnityEngine;
@@ -73,11 +73,11 @@ class Camera : MonoBehaviour
 			.WithLocation(8, 14)
 			.WithArguments("SetPixels");
 
-		await VerifyCSharpDiagnosticAsync(test, diagnostic);
+		return VerifyCSharpDiagnosticAsync(test, diagnostic);
 	}
 
 	[Fact]
-	public async Task Texture2DArrayTest()
+	public Task Texture2DArrayTest()
 	{
 		const string test = @"
 using UnityEngine;
@@ -95,6 +95,6 @@ class Camera : MonoBehaviour
 			.WithLocation(8, 14)
 			.WithArguments("SetPixels");
 
-		await VerifyCSharpDiagnosticAsync(test, diagnostic);
+		return VerifyCSharpDiagnosticAsync(test, diagnostic);
 	}
 }

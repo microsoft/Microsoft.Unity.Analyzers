@@ -43,7 +43,7 @@ class MyDrawer : PropertyDrawer
 	}
 
 	[Fact]
-	public async Task TestOnGUIOverride()
+	public Task TestOnGUIOverride()
 	{
 		const string test = @"
 using UnityEngine;
@@ -63,7 +63,7 @@ class MyDrawer : DerivedDrawer
 }
 ";
 
-		await VerifyCSharpDiagnosticAsync(test);
+		return VerifyCSharpDiagnosticAsync(test);
 	}
 
 	[Fact]
@@ -101,7 +101,7 @@ class MyDrawer : PropertyDrawer
 	}
 
 	[Fact]
-	public async Task TestBaseOnGUIOverride()
+	public Task TestBaseOnGUIOverride()
 	{
 		const string test = @"
 using UnityEngine;
@@ -121,7 +121,7 @@ class MyDrawer : DerivedDrawer
 }
 ";
 
-		await VerifyCSharpDiagnosticAsync(test);
+		return VerifyCSharpDiagnosticAsync(test);
 	}
 
 	[Fact]

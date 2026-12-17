@@ -37,9 +37,9 @@ class Failure : MonoBehaviour, IFailure {
 ";
 
 	[Fact]
-	public async Task DoNotFailWithInterfaceMembers()
+	public Task DoNotFailWithInterfaceMembers()
 	{
-		await VerifyCSharpDiagnosticAsync(InterfaceTest);
+		return VerifyCSharpDiagnosticAsync(InterfaceTest);
 	}
 
 	protected override TAnalyzer GetCSharpDiagnosticAnalyzer()
@@ -52,9 +52,9 @@ public abstract class BaseSuppressorVerifierTest<TAnalyzer> : SuppressorVerifier
 	where TAnalyzer : DiagnosticSuppressor, new()
 {
 	[Fact]
-	public async Task DoNotFailWithInterfaceMembers()
+	public Task DoNotFailWithInterfaceMembers()
 	{
-		await VerifyCSharpDiagnosticAsync(BaseDiagnosticVerifierTest<TAnalyzer>.InterfaceTest);
+		return VerifyCSharpDiagnosticAsync(BaseDiagnosticVerifierTest<TAnalyzer>.InterfaceTest);
 	}
 
 	protected override TAnalyzer GetCSharpDiagnosticAnalyzer()
@@ -68,9 +68,9 @@ public abstract class BaseCodeFixVerifierTest<TAnalyzer, TCodeFix> : CodeFixVeri
 	where TCodeFix : CodeFixProvider, new()
 {
 	[Fact]
-	public async Task DoNotFailWithInterfaceMembers()
+	public Task DoNotFailWithInterfaceMembers()
 	{
-		await VerifyCSharpDiagnosticAsync(BaseDiagnosticVerifierTest<TAnalyzer>.InterfaceTest);
+		return VerifyCSharpDiagnosticAsync(BaseDiagnosticVerifierTest<TAnalyzer>.InterfaceTest);
 	}
 
 	protected override TAnalyzer GetCSharpDiagnosticAnalyzer()

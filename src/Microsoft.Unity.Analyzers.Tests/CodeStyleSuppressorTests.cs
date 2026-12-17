@@ -20,7 +20,7 @@ public class CodeStyleSuppressorTests : BaseSuppressorVerifierTest<CodeStyleSupp
 		.WithAnalyzerOption("dotnet_naming_rule.private_methods.severity", "warning");
 
 	[Fact]
-	public async Task TestCodeStyleIgnoreForUnityMessages()
+	public Task TestCodeStyleIgnoreForUnityMessages()
 	{
 		const string test = @"
 using UnityEngine;
@@ -34,11 +34,11 @@ class Menu : MonoBehaviour
 		var suppressor = ExpectSuppressor(CodeStyleSuppressor.Rule)
 			.WithLocation(6, 18);
 
-		await VerifyCSharpDiagnosticAsync(Context, test, suppressor);
+		return VerifyCSharpDiagnosticAsync(Context, test, suppressor);
 	}
 
 	[Fact]
-	public async Task TestCodeStyleEffectiveForNonUnityMessages()
+	public Task TestCodeStyleEffectiveForNonUnityMessages()
 	{
 		const string test = @"
 using UnityEngine;
@@ -55,11 +55,11 @@ class Menu : MonoBehaviour
 				.WithMessageFormat("Naming rule violation: The first word, '{0}', must begin with a lower case character")
 				.WithArguments("Foo");
 
-		await VerifyCSharpDiagnosticAsync(Context, test, not);
+		return VerifyCSharpDiagnosticAsync(Context, test, not);
 	}
 
 	[Fact]
-	public async Task TestCodeStyleIgnoreForUnityMessagesAlt()
+	public Task TestCodeStyleIgnoreForUnityMessagesAlt()
 	{
 		const string test = @"
 using UnityEngine;
@@ -72,11 +72,11 @@ class Menu : ScriptableObject
 		var suppressor = ExpectSuppressor(CodeStyleSuppressor.Rule)
 			.WithLocation(6, 18);
 
-		await VerifyCSharpDiagnosticAsync(Context, test, suppressor);
+		return VerifyCSharpDiagnosticAsync(Context, test, suppressor);
 	}
 
 	[Fact]
-	public async Task TestCodeStyleEffectiveForNonMessageBasedTypes()
+	public Task TestCodeStyleEffectiveForNonMessageBasedTypes()
 	{
 		const string test = @"
 class Bar
@@ -90,7 +90,7 @@ class Bar
 			.WithMessageFormat("Naming rule violation: The first word, '{0}', must begin with a lower case character")
 			.WithArguments("Foo");
 
-		await VerifyCSharpDiagnosticAsync(Context, test, not);
+		return VerifyCSharpDiagnosticAsync(Context, test, not);
 	}
 
 }

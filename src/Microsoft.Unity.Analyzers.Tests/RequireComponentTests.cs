@@ -79,7 +79,7 @@ public class PlayerScript : MonoBehaviour
 	}
 
 	[Fact]
-	public async Task MonoBehaviourInstance()
+	public Task MonoBehaviourInstance()
 	{
 		const string test = @"
 using UnityEngine;
@@ -92,11 +92,11 @@ public class FooComponent : Component
     }
 }";
 
-		await VerifyCSharpDiagnosticAsync(test);
+		return VerifyCSharpDiagnosticAsync(test);
 	}
 
 	[Fact]
-	public async Task ThisType()
+	public Task ThisType()
 	{
 		const string test = @"
 using UnityEngine;
@@ -110,11 +110,11 @@ public class PlayerScript : MonoBehaviour
     }
 }";
 
-		await VerifyCSharpDiagnosticAsync(test);
+		return VerifyCSharpDiagnosticAsync(test);
 	}
 
 	[Fact]
-	public async Task AlreadyRequired()
+	public Task AlreadyRequired()
 	{
 		const string test = @"
 using UnityEngine;
@@ -129,11 +129,11 @@ public class PlayerScript : MonoBehaviour
     }
 }";
 
-		await VerifyCSharpDiagnosticAsync(test);
+		return VerifyCSharpDiagnosticAsync(test);
 	}
 
 	[Fact]
-	public async Task InvocationNullChecked()
+	public Task InvocationNullChecked()
 	{
 		const string test = @"
 using UnityEngine;
@@ -147,11 +147,11 @@ public class PlayerScript : MonoBehaviour
     }
 }";
 
-		await VerifyCSharpDiagnosticAsync(test);
+		return VerifyCSharpDiagnosticAsync(test);
 	}
 
 	[Fact]
-	public async Task InvocationNotNullChecked()
+	public Task InvocationNotNullChecked()
 	{
 		const string test = @"
 using UnityEngine;
@@ -165,11 +165,11 @@ public class PlayerScript : MonoBehaviour
     }
 }";
 
-		await VerifyCSharpDiagnosticAsync(test);
+		return VerifyCSharpDiagnosticAsync(test);
 	}
 
 	[Fact]
-	public async Task VariableDeclarationNotNullConditionTest()
+	public Task VariableDeclarationNotNullConditionTest()
 	{
 		const string test = @"
 using UnityEngine;
@@ -186,11 +186,11 @@ class Camera : MonoBehaviour
 }
 ";
 
-		await VerifyCSharpDiagnosticAsync(test);
+		return VerifyCSharpDiagnosticAsync(test);
 	}
 
 	[Fact]
-	public async Task VariableDeclarationNotNullConditionReverseOperandsTest()
+	public Task VariableDeclarationNotNullConditionReverseOperandsTest()
 	{
 		const string test = @"
 using UnityEngine;
@@ -207,11 +207,11 @@ class Camera : MonoBehaviour
 }
 ";
 
-		await VerifyCSharpDiagnosticAsync(test);
+		return VerifyCSharpDiagnosticAsync(test);
 	}
 
 	[Fact]
-	public async Task VariableDeclarationNullConditionTest()
+	public Task VariableDeclarationNullConditionTest()
 	{
 		const string test = @"
 using UnityEngine;
@@ -228,11 +228,11 @@ class Camera : MonoBehaviour
 }
 ";
 
-		await VerifyCSharpDiagnosticAsync(test);
+		return VerifyCSharpDiagnosticAsync(test);
 	}
 
 	[Fact]
-	public async Task PropertyAssignmentNotNullConditionTest()
+	public Task PropertyAssignmentNotNullConditionTest()
 	{
 		const string test = @"
 using UnityEngine;
@@ -251,11 +251,11 @@ class Camera : MonoBehaviour
 }
 ";
 
-		await VerifyCSharpDiagnosticAsync(test);
+		return VerifyCSharpDiagnosticAsync(test);
 	}
 
 	[Fact]
-	public async Task NoGetComponentDerivatives()
+	public Task NoGetComponentDerivatives()
 	{
 		const string test = @"
 using UnityEngine;
@@ -272,7 +272,7 @@ class Camera : MonoBehaviour
 }
 ";
 
-		await VerifyCSharpDiagnosticAsync(test);
+		return VerifyCSharpDiagnosticAsync(test);
 	}
 
 	[Fact]
@@ -312,7 +312,7 @@ public class PlayerScript : MonoBehaviour
 	}
 
 	[Fact]
-	public async Task GenericTypeParameter()
+	public Task GenericTypeParameter()
 	{
 		const string test = @"
 using UnityEngine;
@@ -325,11 +325,11 @@ public class PlayerScript : MonoBehaviour
     }
 }";
 
-		await VerifyCSharpDiagnosticAsync(test);
+		return VerifyCSharpDiagnosticAsync(test);
 	}
 
 	[Fact]
-	public async Task GetComponentInResetMessage()
+	public Task GetComponentInResetMessage()
 	{
 		const string test = @"
 using UnityEngine;
@@ -344,11 +344,11 @@ public class PlayerScript : MonoBehaviour
     }
 }";
 
-		await VerifyCSharpDiagnosticAsync(test);
+		return VerifyCSharpDiagnosticAsync(test);
 	}
 
 	[Fact]
-	public async Task GetComponentInOnValidateMessage()
+	public Task GetComponentInOnValidateMessage()
 	{
 		const string test = @"
 using UnityEngine;
@@ -363,11 +363,11 @@ public class PlayerScript : MonoBehaviour
     }
 }";
 
-		await VerifyCSharpDiagnosticAsync(test);
+		return VerifyCSharpDiagnosticAsync(test);
 	}
 
 	[Fact]
-	public async Task GetComponentInResetOverload()
+	public Task GetComponentInResetOverload()
 	{
 		const string test = @"
 using UnityEngine;
@@ -385,6 +385,6 @@ public class PlayerScript : MonoBehaviour
 		var diagnostic = ExpectDiagnostic()
 			.WithLocation(10, 14);
 
-		await VerifyCSharpDiagnosticAsync(test, diagnostic);
+		return VerifyCSharpDiagnosticAsync(test, diagnostic);
 	}
 }

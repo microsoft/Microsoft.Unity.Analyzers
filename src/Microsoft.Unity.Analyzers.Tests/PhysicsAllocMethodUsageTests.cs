@@ -11,7 +11,7 @@ namespace Microsoft.Unity.Analyzers.Tests;
 public class PhysicsAllocMethodUsageTests : BaseDiagnosticVerifierTest<PhysicsAllocMethodUsageAnalyzer>
 {
 	[Fact]
-	public async Task TestRaycastAll()
+	public Task TestRaycastAll()
 	{
 		const string test = @"
 using UnityEngine;
@@ -28,11 +28,11 @@ class Camera : MonoBehaviour
 			.WithLocation(7, 30)
 			.WithMessage("Compared to 'RaycastAll', 'RaycastNonAlloc' is not allocating memory.");
 
-		await VerifyCSharpDiagnosticAsync(test, diagnostic);
+		return VerifyCSharpDiagnosticAsync(test, diagnostic);
 	}
 
 	[Fact]
-	public async Task TestOverlapBox()
+	public Task TestOverlapBox()
 	{
 		const string test = @"
 using UnityEngine;
@@ -49,11 +49,11 @@ class Camera : MonoBehaviour
 			.WithLocation(7, 30)
 			.WithMessage("Compared to 'OverlapBox', 'OverlapBoxNonAlloc' is not allocating memory.");
 
-		await VerifyCSharpDiagnosticAsync(test, diagnostic);
+		return VerifyCSharpDiagnosticAsync(test, diagnostic);
 	}
 
 	[Fact]
-	public async Task TestOverlapBoxNonAlloc()
+	public Task TestOverlapBoxNonAlloc()
 	{
 		const string test = @"
 using UnityEngine;
@@ -67,6 +67,6 @@ class Camera : MonoBehaviour
 }
 ";
 
-		await VerifyCSharpDiagnosticAsync(test);
+		return VerifyCSharpDiagnosticAsync(test);
 	}
 }

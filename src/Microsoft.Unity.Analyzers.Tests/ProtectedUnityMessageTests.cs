@@ -241,7 +241,7 @@ class Camera : MonoBehaviour
 	}
 
 	[Fact]
-	public async Task SealedClassUnityMessage()
+	public Task SealedClassUnityMessage()
 	{
 		const string test = @"
 using UnityEngine;
@@ -255,11 +255,11 @@ public sealed class Camera : MonoBehaviour
 }
 ";
 
-		await VerifyCSharpDiagnosticAsync(test);
+		return VerifyCSharpDiagnosticAsync(test);
 	}
 
 	[Fact]
-	public async Task SealedPartialClassUnityMessage()
+	public Task SealedPartialClassUnityMessage()
 	{
 		const string test = @"
 using UnityEngine;
@@ -277,11 +277,11 @@ sealed partial class Camera
 }
 ";
 
-		await VerifyCSharpDiagnosticAsync(test);
+		return VerifyCSharpDiagnosticAsync(test);
 	}
 
 	[Fact]
-	public async Task ShouldNotWarnForOverride()
+	public Task ShouldNotWarnForOverride()
 	{
 		const string test = @"
 using UnityEngine;
@@ -294,6 +294,6 @@ class StateMachine : StateMachineBehaviour
 }
 ";
 
-		await VerifyCSharpDiagnosticAsync(test);
+		return VerifyCSharpDiagnosticAsync(test);
 	}
 }

@@ -11,7 +11,7 @@ namespace Microsoft.Unity.Analyzers.Tests;
 public class LoadAttributeMethodSuppressorTests : BaseSuppressorVerifierTest<LoadAttributeMethodSuppressor>
 {
 	[Fact]
-	public async Task InitializeOnLoadMethodTest()
+	public Task InitializeOnLoadMethodTest()
 	{
 		const string test = @"
 using UnityEditor;
@@ -27,11 +27,11 @@ class Loader
 		var suppressor = ExpectSuppressor(LoadAttributeMethodSuppressor.Rule)
 			.WithLocation(7, 25);
 
-		await VerifyCSharpDiagnosticAsync(test, suppressor);
+		return VerifyCSharpDiagnosticAsync(test, suppressor);
 	}
 
 	[Fact]
-	public async Task RuntimeInitializeOnLoadMethodTest()
+	public Task RuntimeInitializeOnLoadMethodTest()
 	{
 		const string test = @"
 using UnityEngine;
@@ -47,11 +47,11 @@ class Loader
 		var suppressor = ExpectSuppressor(LoadAttributeMethodSuppressor.Rule)
 			.WithLocation(7, 25);
 
-		await VerifyCSharpDiagnosticAsync(test, suppressor);
+		return VerifyCSharpDiagnosticAsync(test, suppressor);
 	}
 
 	[Fact]
-	public async Task DidReloadScriptsMethodTest()
+	public Task DidReloadScriptsMethodTest()
 	{
 		const string test = @"
 using UnityEditor.Callbacks;
@@ -67,6 +67,6 @@ class Loader
 		var suppressor = ExpectSuppressor(LoadAttributeMethodSuppressor.Rule)
 			.WithLocation(7, 25);
 
-		await VerifyCSharpDiagnosticAsync(test, suppressor);
+		return VerifyCSharpDiagnosticAsync(test, suppressor);
 	}
 }

@@ -14,7 +14,7 @@ public class ThrowExpressionSuppressorTests : BaseSuppressorVerifierTest<ThrowEx
 	protected override SuppressorVerifierAnalyzers SuppressorVerifierAnalyzers => SuppressorVerifierAnalyzers.CodeQuality | SuppressorVerifierAnalyzers.CodeStyle;
 
 	[Fact]
-	public async Task SuppressThrowExpressionWithUnityObjects()
+	public Task SuppressThrowExpressionWithUnityObjects()
 	{
 		const string test = @"
 using System;
@@ -35,11 +35,11 @@ class Camera : MonoBehaviour
 		var suppressor = ExpectSuppressor(ThrowExpressionSuppressor.Rule)
 			.WithLocation(10, 13);
 
-		await VerifyCSharpDiagnosticAsync(test, suppressor);
+		return VerifyCSharpDiagnosticAsync(test, suppressor);
 	}
 
 	[Fact]
-	public async Task SuppressThrowExpressionWithUnityObjectsCodeBlock()
+	public Task SuppressThrowExpressionWithUnityObjectsCodeBlock()
 	{
 		const string test = @"
 using System;
@@ -61,11 +61,11 @@ class Camera : MonoBehaviour
 		var suppressor = ExpectSuppressor(ThrowExpressionSuppressor.Rule)
 			.WithLocation(10, 13);
 
-		await VerifyCSharpDiagnosticAsync(test, suppressor);
+		return VerifyCSharpDiagnosticAsync(test, suppressor);
 	}
 
 	[Fact]
-	public async Task DoNotSuppressThrowExpressionWithNonUnityObjects()
+	public Task DoNotSuppressThrowExpressionWithNonUnityObjects()
 	{
 		const string test = @"
 using System;
@@ -88,6 +88,6 @@ class Camera : MonoBehaviour
 			.WithMessage("Null check can be simplified")
 			.WithLocation(10, 13);
 
-		await VerifyCSharpDiagnosticAsync(test, diagnostic);
+		return VerifyCSharpDiagnosticAsync(test, diagnostic);
 	}
 }

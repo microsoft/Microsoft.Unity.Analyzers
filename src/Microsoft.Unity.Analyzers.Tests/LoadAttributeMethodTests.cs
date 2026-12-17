@@ -11,7 +11,7 @@ namespace Microsoft.Unity.Analyzers.Tests;
 public class LoadAttributeMethodTests : BaseCodeFixVerifierTest<LoadAttributeMethodAnalyzer, LoadAttributeMethodCodeFix>
 {
 	[Fact]
-	public async Task InitializeOnLoadMethodTest()
+	public Task InitializeOnLoadMethodTest()
 	{
 		const string test = @"
 using UnityEditor;
@@ -22,7 +22,7 @@ class Loader
     private static void OnLoad() {}
 }";
 
-		await VerifyCSharpDiagnosticAsync(test);
+		return VerifyCSharpDiagnosticAsync(test);
 	}
 
 	[Fact]
@@ -172,7 +172,7 @@ class Loader
 	}
 
 	[Fact]
-	public async Task RuntimeInitializeOnLoadMethodTest()
+	public Task RuntimeInitializeOnLoadMethodTest()
 	{
 		const string test = @"
 using UnityEngine;
@@ -184,7 +184,7 @@ class Loader
     }
 }";
 
-		await VerifyCSharpDiagnosticAsync(test);
+		return VerifyCSharpDiagnosticAsync(test);
 	}
 
 	[Fact]

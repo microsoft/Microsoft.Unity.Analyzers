@@ -92,7 +92,7 @@ class Camera : MonoBehaviour
 	}
 
 	[Fact]
-	public async Task FixedUpdateWithBody()
+	public Task FixedUpdateWithBody()
 	{
 		const string test = @"
 using UnityEngine;
@@ -109,11 +109,11 @@ class Camera : MonoBehaviour
     }
 }
 ";
-		await VerifyCSharpDiagnosticAsync(test);
+		return VerifyCSharpDiagnosticAsync(test);
 	}
 
 	[Fact]
-	public async Task VirtualFixedUpdate()
+	public Task VirtualFixedUpdate()
 	{
 		const string test = @"
 using UnityEngine;
@@ -125,11 +125,11 @@ class Camera : MonoBehaviour
     }
 }
 ";
-		await VerifyCSharpDiagnosticAsync(test);
+		return VerifyCSharpDiagnosticAsync(test);
 	}
 
 	[Fact]
-	public async Task VirtualOverrideFixedUpdate()
+	public Task VirtualOverrideFixedUpdate()
 	{
 		const string test = @"
 using UnityEngine;
@@ -148,11 +148,11 @@ class Camera : BaseBehaviour
     }
 }
 ";
-		await VerifyCSharpDiagnosticAsync(test);
+		return VerifyCSharpDiagnosticAsync(test);
 	}
 
 	[Fact]
-	public async Task AbstractOverrideFixedUpdate()
+	public Task AbstractOverrideFixedUpdate()
 	{
 		const string test = @"
 using UnityEngine;
@@ -169,6 +169,6 @@ class Camera : BaseBehaviour
     }
 }
 ";
-		await VerifyCSharpDiagnosticAsync(test);
+		return VerifyCSharpDiagnosticAsync(test);
 	}
 }

@@ -102,7 +102,7 @@ class Camera : MonoBehaviour
 
 
 	[Fact]
-	public async Task WaitForSecondsOnlyLiteral()
+	public Task WaitForSecondsOnlyLiteral()
 	{
 		const string test = @"
 using System.Collections;
@@ -118,7 +118,7 @@ class Camera : MonoBehaviour
 }
 ";
 
-		await VerifyCSharpDiagnosticAsync(test);
+		return VerifyCSharpDiagnosticAsync(test);
 	}
 
 	[Fact]
@@ -227,7 +227,7 @@ class Camera : MonoBehaviour
 	}
 
 	[Fact]
-	public async Task NonUnityTypeWithMultipleLiteralArguments()
+	public Task NonUnityTypeWithMultipleLiteralArguments()
 	{
 		// See https://github.com/microsoft/Microsoft.Unity.Analyzers/issues/471
 		// The analyzer used to throw AD0001 (InvalidOperationException: Sequence contains more than one matching element)
@@ -248,7 +248,7 @@ public struct A
 }
 ";
 
-		await VerifyCSharpDiagnosticAsync(test);
+		return VerifyCSharpDiagnosticAsync(test);
 	}
 
 	[Fact]
